@@ -125,6 +125,8 @@ E или Esc — закрыть</string>
 	<string name="tech-node-detail-panel_tier-label">Тир: </string>
 	<string name="tech-node-detail-panel_unlock-building-label">Разблокирует: {0}</string>
 	<string name="tech-node-detail-panel_unlock-upgrade-tier-label">Открывает тир улучшений: {0}</string>
+	<string name="tech-tree_view-only">Только просмотр</string>
+	<string name="tech-tree_empty">В этом разделе пока нет улучшений.</string>
 	<string name="tech-tree_upgrade-mode">Режим прокачки - {0}</string>
 
 	<string name="tech-tree_upgrade-description">Описание:</string>

@@ -73,8 +73,8 @@ namespace UI
             if (_node == null || PlayerProgression.Instance == null) return;
 
             // В режиме просмотра всегда запрещаем прокачку
-            var canUnlockNode = TechTreeUI.Instance != null && 
-                                TechTreeUI.Instance.allowUnlock && 
+            var canUnlockNode = _canUnlock && TechTreeUI.Instance != null &&
+                                TechTreeUI.Instance.CanPurchase(_tree) &&
                                 PlayerProgression.Instance.CanUnlockTech(_node.nodeId, _tree);
 
             unlockButton.interactable = canUnlockNode && !_isUnlocked;
@@ -98,17 +98,13 @@ namespace UI
             }
             costText.text = costString;
     
-            if (!canUnlockNode)
+            if (!canUnlockNode && TechTreeUI.Instance && TechTreeUI.Instance.CanPurchase(_tree))
             {
                 // Показываем причину почему нельзя разблокировать
                 string reason;
                 if (_node.tier > TownHall.Instance.GetUnlockedTechTier())
                 {
                     reason = LocalizationManager.LocalizationManager.Instance.GetString("tech-node_no-town-hall-tier", _node.tier.ToString());
-                }
-                else if (!TechTreeUI.Instance.allowUnlock)
-                {
-                    reason = LocalizationManager.LocalizationManager.Instance.GetString("tech-node_available_in_town");
                 }
                 else
                 {
@@ -125,6 +121,7 @@ namespace UI
     
         public void OnUnlockButtonClicked()
         {
+            if (!_canUnlock || !TechTreeUI.Instance || !TechTreeUI.Instance.CanPurchase(_tree)) return;
             if (!PlayerProgression.Instance.UnlockTech(_node.nodeId, _tree)) return;
             _isUnlocked = true;
             UpdateUI();

@@ -203,6 +203,7 @@ namespace UI
         {
             if (_currentNode == null || _currentTree == null) return;
 
+            if (!_canUpgrade || !TechTreeUI.Instance || !TechTreeUI.Instance.CanPurchase(_currentTree)) return;
             if (PlayerProgression.Instance.UnlockTech(_currentNode.nodeId, _currentTree))
             {
                 UpdateDetailsUI();

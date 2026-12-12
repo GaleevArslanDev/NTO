@@ -194,6 +194,8 @@
 	<string name="tech-node-detail-panel_tier-label">Tier: </string>
 	<string name="tech-node-detail-panel_unlock-building-label">Unlocks: {0}</string>
 	<string name="tech-node-detail-panel_unlock-upgrade-tier-label">Unlocks Upgrade Tier: {0}</string>
+	<string name="tech-tree_view-only">View only</string>
+	<string name="tech-tree_empty">No upgrades in this section yet.</string>
 	<string name="tech-tree_upgrade-mode">Upgrade Mode - {0}</string>
 
 	<!-- 7.3 Tech Actions -->

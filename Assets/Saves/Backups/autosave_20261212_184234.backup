@@ -1,0 +1,416 @@
+{
+    "version": "1.0",
+    "saveName": "autosave",
+    "timestamp": "2026-12-12 15:45:07",
+    "gameVersion": "1.0",
+    "screenshotData": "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",
+    "storyData": {
+        "isTutorialCompleted": true,
+        "isFinalCutscenePlayed": false,
+        "currentState": 7
+    },
+    "playerData": {
+        "playerID": 0,
+        "playerName": "Player",
+        "position": {
+            "x": 201.1395721435547,
+            "y": 4.64747953414917,
+            "z": 120.02606201171875
+        },
+        "rotation": {
+            "x": 0.0,
+            "y": 320.5000305175781,
+            "z": 0.0
+        },
+        "health": 90.0,
+        "level": 1,
+        "relationships": {
+            "dictionaryList": [
+                {
+                    "key": 1,
+                    "value": 0
+                },
+                {
+                    "key": 2,
+                    "value": 0
+                }
+            ]
+        },
+        "dialogueHistory": {
+            "dictionaryList": []
+        },
+        "dialogueFlags": [],
+        "progression": {
+            "damageMultiplier": 1.0,
+            "fireRateMultiplier": 1.0,
+            "miningSpeedMultiplier": 1.0,
+            "inventoryCapacity": 50,
+            "collectionRangeMultiplier": 1.0,
+            "unlockedTechs": {
+                "dictionaryList": []
+            }
+        }
+    },
+    "worldData": {
+        "currentDay": 1,
+        "currentHour": 11,
+        "currentMinute": 6,
+        "timeTimer": 0.040750302374362949
+    },
+    "npcsData": [
+        {
+            "npcID": 4,
+            "npcName": "questgiver",
+            "currentState": 0,
+            "relationships": {
+                "dictionaryList": []
+            },
+            "memories": [],
+            "currentDialogueIndex": 0,
+            "canCall": true,
+            "lastCallTime": 0.0,
+            "behaviourData": {
+                "position": {
+                    "x": 153.975830078125,
+                    "y": 2.4123446941375734,
+                    "z": 207.78839111328126
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 6.530618667602539,
+                    "z": 0.0
+                },
+                "currentState": 1,
+                "currentActivity": {
+                    "type": 0,
+                    "location": {
+                        "x": 154.0,
+                        "y": 4.0,
+                        "z": 208.0
+                    },
+                    "targetNpc": "",
+                    "duration": 60.0,
+                    "remainingTime": 0.0
+                }
+            }
+        },
+        {
+            "npcID": 1,
+            "npcName": "farmer",
+            "currentState": 0,
+            "relationships": {
+                "dictionaryList": []
+            },
+            "memories": [],
+            "currentDialogueIndex": 0,
+            "canCall": true,
+            "lastCallTime": 0.0,
+            "behaviourData": {
+                "position": {
+                    "x": 172.0,
+                    "y": 3.145573139190674,
+                    "z": 179.0
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 87.7380599975586,
+                    "z": 0.0
+                },
+                "currentState": 1,
+                "currentActivity": {
+                    "type": 0,
+                    "location": {
+                        "x": 172.0,
+                        "y": 4.0,
+                        "z": 179.0
+                    },
+                    "targetNpc": "",
+                    "duration": 60.0,
+                    "remainingTime": 0.0
+                }
+            }
+        },
+        {
+            "npcID": 3,
+            "npcName": "mayor",
+            "currentState": 0,
+            "relationships": {
+                "dictionaryList": []
+            },
+            "memories": [],
+            "currentDialogueIndex": 0,
+            "canCall": true,
+            "lastCallTime": 0.0,
+            "behaviourData": {
+                "position": {
+                    "x": 168.79998779296876,
+                    "y": 3.990689516067505,
+                    "z": 189.0
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 59.52143096923828,
+                    "z": 0.0
+                },
+                "currentState": 1,
+                "currentActivity": {
+                    "type": 0,
+                    "location": {
+                        "x": 168.8000030517578,
+                        "y": 5.0,
+                        "z": 189.0
+                    },
+                    "targetNpc": "",
+                    "duration": 60.0,
+                    "remainingTime": 0.0
+                }
+            }
+        },
+        {
+            "npcID": 2,
+            "npcName": "blacksmith",
+            "currentState": 0,
+            "relationships": {
+                "dictionaryList": []
+            },
+            "memories": [],
+            "currentDialogueIndex": 0,
+            "canCall": true,
+            "lastCallTime": 0.0,
+            "behaviourData": {
+                "position": {
+                    "x": 150.03729248046876,
+                    "y": 2.911050796508789,
+                    "z": 160.21771240234376
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 189.73675537109376,
+                    "z": 0.0
+                },
+                "currentState": 1,
+                "currentActivity": {
+                    "type": 0,
+                    "location": {
+                        "x": 150.0,
+                        "y": 4.0,
+                        "z": 160.0
+                    },
+                    "targetNpc": "",
+                    "duration": 60.0,
+                    "remainingTime": 0.0
+                }
+            }
+        }
+    ],
+    "farmManagerData": {
+        "hasSnapshot": true,
+        "farmPlots": []
+    },
+    "buildingData": {
+        "buildingLevels": {
+            "dictionaryList": [
+                {
+                    "key": "farm",
+                    "value": 0
+                },
+                {
+                    "key": "Forge",
+                    "value": 0
+                },
+                {
+                    "key": "tasks",
+                    "value": 0
+                }
+            ]
+        },
+        "unlockedBuildings": {
+            "dictionaryList": []
+        },
+        "townHallLevel": 0,
+        "unlockedTechTier": 1,
+        "farmPlots": {
+            "dictionaryList": []
+        }
+    },
+    "techData": {
+        "unlockedNodes": {
+            "dictionaryList": [
+                {
+                    "key": "damage_1",
+                    "value": false
+                },
+                {
+                    "key": "damage_2",
+                    "value": false
+                },
+                {
+                    "key": "damage_3",
+                    "value": false
+                },
+                {
+                    "key": "collection_range_1",
+                    "value": false
+                },
+                {
+                    "key": "collection_range_2",
+                    "value": false
+                },
+                {
+                    "key": "collection_range_3",
+                    "value": false
+                },
+                {
+                    "key": "inventory_50",
+                    "value": false
+                },
+                {
+                    "key": "inventory_100",
+                    "value": false
+                },
+                {
+                    "key": "inventory_200",
+                    "value": false
+                },
+                {
+                    "key": "mining_speed_1",
+                    "value": false
+                },
+                {
+                    "key": "mining_speed_2",
+                    "value": false
+                },
+                {
+                    "key": "mining_speed_3",
+                    "value": false
+                },
+                {
+                    "key": "resource_collection1",
+                    "value": false
+                },
+                {
+                    "key": "resource_collection2",
+                    "value": false
+                },
+                {
+                    "key": "resource_collection3",
+                    "value": false
+                },
+                {
+                    "key": "passive_crystal_red",
+                    "value": false
+                },
+                {
+                    "key": "passive_crystal_red1",
+                    "value": false
+                },
+                {
+                    "key": "passive_crystal_red2",
+                    "value": false
+                },
+                {
+                    "key": "passive_wood",
+                    "value": false
+                },
+                {
+                    "key": "passive_wood1",
+                    "value": false
+                },
+                {
+                    "key": "passive_wood2",
+                    "value": false
+                },
+                {
+                    "key": "passive_metal",
+                    "value": false
+                },
+                {
+                    "key": "passive_metal1",
+                    "value": false
+                },
+                {
+                    "key": "passive_metal2",
+                    "value": false
+                },
+                {
+                    "key": "passive_stone",
+                    "value": false
+                },
+                {
+                    "key": "passive_stone1",
+                    "value": false
+                },
+                {
+                    "key": "passive_stone2",
+                    "value": false
+                },
+                {
+                    "key": "passive_gold",
+                    "value": false
+                },
+                {
+                    "key": "passive_gold1",
+                    "value": false
+                },
+                {
+                    "key": "passive_gold2",
+                    "value": false
+                }
+            ]
+        },
+        "unlockedTrees": []
+    },
+    "inventoryData": {
+        "items": {
+            "dictionaryList": [
+                {
+                    "key": "Metal",
+                    "value": 1
+                },
+                {
+                    "key": "CrystalBlue",
+                    "value": 1
+                }
+            ]
+        },
+        "gold": 100,
+        "capacity": 50
+    },
+    "enemiesData": [],
+    "questData": {
+        "activeQuests": [],
+        "completedQuests": [],
+        "questProgress": {
+            "dictionaryList": []
+        }
+    },
+    "collectedResourceIds": [
+        "205,739_3,755_120,18",
+        "200,037_3,43_120,834"
+    ],
+    "settingsData": {
+        "language": "ru-RU",
+        "masterVolume": 1.0,
+        "musicVolume": 0.800000011920929,
+        "sfxVolume": 1.0,
+        "fullscreen": true,
+        "resolutionWidth": 1920,
+        "resolutionHeight": 1080,
+        "refreshNumerator": 0,
+        "refreshDenominator": 0,
+        "qualityLevel": 2,
+        "vsyncEnabled": true,
+        "textureQuality": 0,
+        "shadowQuality": 2,
+        "antiAliasing": 2,
+        "mouseSensitivity": 300.0,
+        "invertMouseY": false,
+        "autoSaveInterval": 300.0,
+        "enableScreenshots": true,
+        "screenshotQuality": 75,
+        "enableChecksum": true,
+        "backupSaves": true
+    },
+    "checksum": "+fTo9HizR6qIvyxMHGWQRYWa3Dk8abCGh2VxgkM6h0s=",
+    "isValid": true
+}

@@ -45,10 +45,10 @@ namespace UI
         [Header("Input Settings")]
         public KeyCode toggleKey = KeyCode.T;
 
-        [Header("Access Control")]
-        public bool allowAllTrees;
-        public bool allowUnlock;
-        private TechTree _forcedTree;
+        [SerializeField] private GameObject emptyTreeMessage;
+        private TechTree _vendorTree;
+        private string _vendorName;
+        private Coroutine _pendingConnections;
 
         [Header("Details Panel")]
         [SerializeField] private TechNodeDetailsPanel detailsPanel;
@@ -57,7 +57,10 @@ namespace UI
         private Dictionary<string, GameObject> _nodeObjects = new();
         private Dictionary<string, UILineConnection> _connectionObjects = new();
         public bool isUIOpen;
-        private bool _isUpgradeMode;
+        public bool CanPurchase(TechTree tree)
+        {
+            return isUIOpen && tree != null && tree == _currentTree && tree == _vendorTree;
+        }
         private TechNode _selectedNode;
 
         private void Awake()
@@ -79,29 +82,16 @@ namespace UI
             if (nodePrefab == null) Debug.LogError("NodePrefab is not assigned!");
             if (connectionPrefab == null) Debug.LogError("ConnectionPrefab is not assigned!");
 
-            forgeTab.onClick.AddListener(() =>
-            {
-                CloseTechTree();
-                ShowTechTree(forgeTree);
-            });
-            farmTab.onClick.AddListener(() =>
-            {
-                CloseTechTree();
-                ShowTechTree(farmTree);
-            });
-            generalTab.onClick.AddListener(() =>
-            {
-                CloseTechTree();
-                ShowTechTree(generalTree);
-            });
-
-            techTreePanel.SetActive(false);
-            CloseTechTree();
+            // Tab events are assigned on the three scene Buttons.
         }
+
+        public void SelectForge() => ShowTechTree(forgeTree);
+        public void SelectFarm() => ShowTechTree(farmTree);
+        public void SelectGeneral() => ShowTechTree(generalTree);
 
         private void Update()
         {
-            if (Input.GetKeyDown(toggleKey) && !_isUpgradeMode)
+            if (Input.GetKeyDown(toggleKey) && !isUIOpen)
             {
                 ShowTechTreeForViewing();
             }
@@ -112,79 +102,52 @@ namespace UI
             }
         }
 
-        public void ShowTechTree(TechTree tree, bool upgradeMode = false)
+        private void ShowTechTree(TechTree tree)
         {
+            if (tree == null) return;
             ClearTree();
-            // Проверяем доступ
-            if (_forcedTree != null && tree != _forcedTree)
-            {
-                Debug.LogWarning($"Попытка открыть недоступное дерево для этого NPC");
-                return;
-            }
-
             _currentTree = tree;
-            _isUpgradeMode = upgradeMode && allowUnlock;
+            _selectedNode = null;
+            detailsPanel?.HideDetails();
 
-            techTreePanel.SetActive(true);
-
-            if (upgradeModePanel != null)
-                upgradeModePanel.SetActive(_isUpgradeMode);
-
-            if (_isUpgradeMode && upgradeModeText != null)
-            {
-                string npcName = GetNpcNameForTree(tree);
-                upgradeModeText.text = LocalizationManager.LocalizationManager.Instance.GetString("tech-tree_upgrade-mode", npcName);
-            }
-
-            if (UIManager.Instance != null && !isUIOpen)
+            if (!isUIOpen && UIManager.Instance != null)
                 UIManager.Instance.RegisterUIOpen();
             isUIOpen = true;
+            techTreePanel.SetActive(true);
 
-            detailsPanel?.HideDetails();
+            // The active tab uses its own Inspector-configured disabled tint.
+            forgeTab.interactable = tree != forgeTree;
+            farmTab.interactable = tree != farmTree;
+            generalTab.interactable = tree != generalTree;
+            if (emptyTreeMessage != null)
+                emptyTreeMessage.SetActive(tree.nodes == null || tree.nodes.Count == 0);
+
+            if (upgradeModePanel != null)
+                upgradeModePanel.SetActive(true);
+            if (upgradeModeText != null)
+            {
+                var localization = LocalizationManager.LocalizationManager.Instance;
+                upgradeModeText.text = CanPurchase(tree)
+                    ? localization.GetString("tech-tree_upgrade-mode", _vendorName)
+                    : localization.GetString("tech-tree_view-only");
+            }
 
             GenerateTreeUI();
         }
 
-        private string GetNpcNameForTree(TechTree tree)
-        {
-            if (tree == forgeTree) return LocalizationManager.LocalizationManager.Instance.GetString("npc-interaction_blacksmith");
-            if (tree == farmTree) return LocalizationManager.LocalizationManager.Instance.GetString("npc-interaction_farmer");
-            if (tree == generalTree) return "";
-            return LocalizationManager.LocalizationManager.Instance.GetString("upgrade");
-        }
-
         public void ShowTechTreeForViewing()
         {
-            allowAllTrees = true;
-            allowUnlock = false;
-            _forcedTree = null;
-
-            // Показываем все деревья в режиме просмотра
+            _vendorTree = null;
+            _vendorName = null;
             ShowTechTree(_currentTree ?? forgeTree);
-
-            // Скрываем панель NPC режима
-            if (upgradeModePanel != null)
-                upgradeModePanel.SetActive(false);
-
-            // Показываем табы переключения
-            if (forgeTab != null) forgeTab.gameObject.SetActive(true);
-            if (farmTab != null) farmTab.gameObject.SetActive(true);
-            if (generalTab != null) generalTab.gameObject.SetActive(true);
         }
 
         public void ShowTechTreeForNpc(TechTree tree, string npcName)
         {
-            _forcedTree = tree;
-            allowAllTrees = false;
-            allowUnlock = true;
-
-            // Показываем только указанное дерево в режиме прокачки
-            ShowTechTree(tree, true);
-
-            // Скрываем табы переключения деревьев
-            if (forgeTab != null) forgeTab.gameObject.SetActive(false);
-            if (farmTab != null) farmTab.gameObject.SetActive(false);
-            if (generalTab != null) generalTab.gameObject.SetActive(false);
+            if (tree == null) return;
+            _vendorTree = tree;
+            _vendorName = npcName;
+            ShowTechTree(tree);
         }
 
         private void GenerateTreeUI()
@@ -198,13 +161,14 @@ namespace UI
             }
 
             // Даем кадр для инициализации RectTransform узлов
-            StartCoroutine(DelayedCreateConnections());
+            _pendingConnections = StartCoroutine(DelayedCreateConnections());
         }
 
         private System.Collections.IEnumerator DelayedCreateConnections()
         {
             // Ждем один кадр чтобы все узлы инициализировали свои RectTransform
             yield return null;
+            _pendingConnections = null;
 
             // Создаем соединения
             foreach (var node in _currentTree.nodes)
@@ -235,7 +199,7 @@ namespace UI
             nodeUI.OnNodeUnlocked += OnNodeUnlocked;
             nodeUI.OnNodeSelected += ShowNodeDetails;
 
-            if (!_isUpgradeMode)
+            if (!CanPurchase(_currentTree))
             {
                 nodeUI.SetViewMode();
             }
@@ -333,6 +297,12 @@ namespace UI
 
         private void ClearTree()
         {
+            if (_pendingConnections != null)
+            {
+                StopCoroutine(_pendingConnections);
+                _pendingConnections = null;
+            }
+
             // Отписываемся от событий
             foreach (var nodeObj in _nodeObjects.Values)
             {
@@ -341,6 +311,7 @@ namespace UI
                 if (nodeUI != null)
                 {
                     nodeUI.OnNodeUnlocked -= OnNodeUnlocked;
+                    nodeUI.OnNodeSelected -= ShowNodeDetails;
                 }
                 Destroy(nodeObj);
             }
@@ -365,7 +336,7 @@ namespace UI
                 var currentNode = _currentTree.nodes.Find(n => n.nodeId == _selectedNode.nodeId);
                 if (currentNode != null)
                 {
-                    detailsPanel.ShowDetails(currentNode, _currentTree, _isUpgradeMode);
+                    detailsPanel.ShowDetails(currentNode, _currentTree, CanPurchase(_currentTree));
                 }
             }
         }
@@ -384,27 +355,23 @@ namespace UI
 
         public void OpenTechTree()
         {
-            techTreePanel.SetActive(true);
-            isUIOpen = true;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            ShowTechTree(_currentTree ?? forgeTree);
+            ShowTechTreeForViewing();
         }
 
         public void CloseTechTree()
         {
+            if (!isUIOpen) return;
             ClearTree();
             isUIOpen = false;
+            _vendorTree = null;
+            _vendorName = null;
+            _selectedNode = null;
             techTreePanel.SetActive(false);
 
-            // Используем UIManager вместо прямого управления
             if (UIManager.Instance != null)
                 UIManager.Instance.RegisterUIClose();
-
-            if (_isUpgradeMode)
-            {
-                _isUpgradeMode = false;
-            }
 
             detailsPanel?.HideDetails();
         }
@@ -414,7 +381,7 @@ namespace UI
             _selectedNode = node;
             if (detailsPanel != null)
             {
-                detailsPanel.ShowDetails(node, _currentTree, _isUpgradeMode);
+                detailsPanel.ShowDetails(node, _currentTree, CanPurchase(_currentTree));
             }
         }
     }
