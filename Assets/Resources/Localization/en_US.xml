@@ -610,4 +610,23 @@ E or Esc — close</string>
 	<string name="saves-panel_damaged">Damaged file</string>
 	<string name="saves-panel_hint">Start a new game to create your first save.</string>
 	<string name="saves-panel_empty">No saved games</string>
+	<string name="game-ui_pause">Paused</string>
+	<string name="game-ui_write">Save</string>
+	<string name="game-ui_copy">Use name</string>
+	<string name="game-ui_delete">Delete</string>
+	<string name="game-ui_confirm">Delete now?</string>
+	<string name="game-ui_input">Save name</string>
+	<string name="game-ui_exit">Exit the game?</string>
+	<string name="game-ui_available">Available</string>
+	<string name="game-ui_active">In progress</string>
+	<string name="game-ui_done">Completed</string>
+	<string name="game-ui_turnin">Turn in</string>
+	<string name="game-ui_tutorial">Controls</string>
+	<string name="game-ui_continue">E  /  Esc     Continue</string>
+	<string name="game-ui_upgrade">Research</string>
+	<string name="game-ui_cost">Required</string>
+	<string name="game-ui_benefits">Upgrades</string>
+	<string name="game-ui_tech">General</string>
+	<string name="game-ui_count">Saves: {0} / {1}</string>
+	<string name="game-ui_empty">No manual saves</string>
 </resources>

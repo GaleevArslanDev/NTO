@@ -53,8 +53,7 @@ namespace Gameplay.Dialogue
             }
         
             _canvasGroup = dialoguePanel.GetComponent<CanvasGroup>();
-            if (_canvasGroup == null)
-                _canvasGroup = dialoguePanel.AddComponent<CanvasGroup>();
+
             
             dialoguePanel.SetActive(false);
 
@@ -270,9 +269,9 @@ namespace Gameplay.Dialogue
 
             colors.normalColor = option.relationshipChange switch
             {
-                > 0 => new Color(0.2f, 0.8f, 0.2f, 0.7f),
-                < 0 => new Color(0.8f, 0.2f, 0.2f, 0.7f),
-                _ => new Color(0.3f, 0.3f, 0.8f, 0.7f)
+                > 0 => new Color(0.62f, 1f, 0.84f, 1f),
+                < 0 => new Color(1f, 0.64f, 0.62f, 1f),
+                _ => new Color(0.86f, 0.93f, 1f, 1f)
             };
 
             button.colors = colors;

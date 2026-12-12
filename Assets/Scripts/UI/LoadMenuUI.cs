@@ -31,6 +31,8 @@ namespace UI
             RefreshSaveList();
         }
         
+        private void OnDisable() => ClearSaveEntries();
+
         private void InitializeButtons()
         {
             if (backButton != null)

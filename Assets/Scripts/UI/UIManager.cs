@@ -11,6 +11,7 @@ namespace UI
         [SerializeField] private AudioClip uiOpenSound;
         [SerializeField] private AudioClip uiCloseSound;
     
+        [SerializeField] private PauseMenuController pauseMenu;
         private int _openUICount;
 
         private void Awake()
@@ -42,7 +43,7 @@ namespace UI
     
         private void UpdateCursorState()
         {
-            if (_openUICount > 0)
+            if (_openUICount > 0 || (pauseMenu != null && pauseMenu.IsPaused))
             {
                 // Есть открытые UI - разблокируем курсор
                 Cursor.lockState = CursorLockMode.None;

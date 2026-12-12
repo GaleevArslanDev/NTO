@@ -19,6 +19,7 @@ namespace UI
         [SerializeField] private GameObject autosaveIndicator;
         [SerializeField] private GameObject quicksaveIndicator;
         
+        private Texture2D _preview;
         private SaveGameInfo _saveInfo;
         private Action<SaveGameInfo> _onLoadCallback;
         
@@ -46,13 +47,17 @@ namespace UI
             // Отображаем время сохранения
             if (timestampText != null)
             {
-                timestampText.text = _saveInfo.timestamp;
+                timestampText.text = DateTime.TryParseExact(_saveInfo.timestamp, "yyyy-MM-dd HH:mm:ss",
+                    System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None,
+                    out var date) ? date.ToString("dd.MM.yyyy   HH:mm") : _saveInfo.timestamp;
             }
             
             // Отображаем уровень игрока
             if (playerLevelText != null)
             {
-                playerLevelText.text = $"Ур. {_saveInfo.playerLevel}";
+                playerLevelText.gameObject.SetActive(!_saveInfo.isCorrupted);
+                playerLevelText.text = LocalizationManager.LocalizationManager.Instance
+                    .GetString("save-entry_player-level-label", _saveInfo.playerLevel.ToString());
             }
             
             // Отображаем локацию
@@ -64,11 +69,9 @@ namespace UI
             // Загружаем и отображаем скриншот
             if (screenshotImage != null && SaveManager.Instance != null)
             {
-                var screenshotTexture = SaveManager.Instance.LoadScreenshotFromBase64(_saveInfo.screenshotData);
-                if (screenshotTexture != null)
-                {
-                    screenshotImage.texture = screenshotTexture;
-                }
+                _preview = SaveManager.Instance.LoadScreenshotFromBase64(_saveInfo.screenshotData);
+                screenshotImage.texture = _preview;
+                screenshotImage.gameObject.SetActive(_preview != null);
             }
             
             // Показываем специальные индикаторы
@@ -94,32 +97,8 @@ namespace UI
             }
         }
         
-        private string GetDisplayName(string saveName)
-        {
-            if (saveName == "autosave") return "Автосохранение";
-            if (saveName == "quicksave") return "Быстрое сохранение";
-            
-            if (saveName.StartsWith("manual_"))
-            {
-                string cleanName = saveName.Replace("manual_", "");
-                
-                int lastUnderscore = cleanName.LastIndexOf('_');
-                if (lastUnderscore > 0)
-                {
-                    string timestampPart = cleanName.Substring(lastUnderscore + 1);
-                    if (timestampPart.Length == 6 && timestampPart.Contains(":") ||
-                        timestampPart.Length == 8 && timestampPart.Contains(":"))
-                    {
-                        cleanName = cleanName.Substring(0, lastUnderscore);
-                    }
-                }
-                
-                return string.IsNullOrEmpty(cleanName) ? "Ручное сохранение" : cleanName;
-            }
-            
-            return saveName;
-        }
-        
+        private static string GetDisplayName(string name) => MainMenuSaveEntryUI.GetDisplayName(name);
+
         private void OnLoadClicked()
         {
             _onLoadCallback?.Invoke(_saveInfo);
@@ -127,6 +106,7 @@ namespace UI
         
         private void OnDestroy()
         {
+            if (_preview != null) Destroy(_preview);
             if (loadButton != null)
                 loadButton.onClick.RemoveListener(OnLoadClicked);
         }

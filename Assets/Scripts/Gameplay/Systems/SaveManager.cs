@@ -306,7 +306,6 @@ namespace Gameplay.Systems
                 result.LogResult();
                 if (!result.Success) return;
 
-                OnGameSaved?.Invoke();
 
                 // Обновляем список сохранений если это ручное сохранение
                 if (saveName.StartsWith("manual_"))
@@ -314,6 +313,7 @@ namespace Gameplay.Systems
                     LoadSaveList();
                     CleanupOldSaves();
                 }
+                OnGameSaved?.Invoke();
             }
             catch (Exception e)
             {
@@ -435,6 +435,10 @@ namespace Gameplay.Systems
 
         private string FormatManualSaveName(string saveName)
         {
+            if (!string.IsNullOrEmpty(saveName))
+                foreach (var character in Path.GetInvalidFileNameChars())
+                    saveName = saveName.Replace(character, '-');
+
             var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
             return string.IsNullOrEmpty(saveName)
                 ? $"manual_{timestamp}"
@@ -477,6 +481,7 @@ namespace Gameplay.Systems
             // Обновляем список сохранений
             LoadSaveList();
             CleanupOldSaves();
+            OnGameSaved?.Invoke();
         }
 
         private SaveOperationResult SaveGameData(GameSaveData saveData, string saveName)

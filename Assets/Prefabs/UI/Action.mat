@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Action
+  m_Shader: {fileID: 4800000, guid: a186caf31c630f349b6cccb5bc048c98, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 0
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties:
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Corner: 0.2
+    - _Style: 1
+    - _Thickness: 1.65
+    m_Colors:
+    - _Top: {r: 0.0980392, g: 0.32549, b: 0.454902, a: 1}
+    - _Bottom: {r: 0.0431373, g: 0.160784, b: 0.278431, a: 1}
+    - _Edge: {r: 0.262745, g: 0.615686, b: 0.729412, a: 1}
+    - _Accent: {r: 0.396078, g: 1, b: 0.894118, a: 1}
+  m_BuildTextureStacks: []

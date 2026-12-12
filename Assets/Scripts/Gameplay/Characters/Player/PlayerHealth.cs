@@ -79,8 +79,8 @@ namespace Gameplay.Characters.Player
                 AIAssistant.Instance?.OnPlayerLowHealth();
             }
         
-            StartCoroutine(DamageEffect());
             UpdateHealthUI();
+            StartCoroutine(DamageEffect());
         
             if (currentHealth <= 0)
             {
@@ -91,12 +91,11 @@ namespace Gameplay.Characters.Player
         private IEnumerator DamageEffect()
         {
             if (healthFill == null) yield break;
-            var originalColor = healthFill.color;
             healthFill.color = Color.white;
             
             yield return new WaitForSeconds(damageEffectDuration);
             
-            healthFill.color = originalColor;
+            UpdateHealthUI();
         }
     
         private void UpdateHealthUI()

@@ -44,7 +44,6 @@ namespace UI
             unlockButton.onClick.AddListener(OnUnlockButtonClicked);
     
             var nodeButton = GetComponent<Button>();
-            if (nodeButton == null) nodeButton = gameObject.AddComponent<Button>();
             nodeButton.onClick.RemoveAllListeners();
             nodeButton.onClick.AddListener(OnNodeClicked);
     
@@ -94,7 +93,7 @@ namespace UI
             foreach (var cost in _node.unlockCost)
             {
                 var hasEnough = Inventory.Instance.GetItemCount(cost.type) >= cost.amount;
-                var color = hasEnough ? "green" : "red";
+                var color = hasEnough ? "#79F5CD" : "#FF9683";
                 costString += $"<color={color}>{LocalizationManager.LocalizationManager.Instance.GetString(cost.type.ToString())}: {cost.amount}</color>\n";
             }
             costText.text = costString;

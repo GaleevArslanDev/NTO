@@ -35,23 +35,8 @@ namespace UI
                 lineImage = GetComponent<Image>();
             }
         
-            // Если все еще нет lineImage, создаем его
-            if (lineImage != null || _rectTransform == null) return;
-            var child = new GameObject("LineImage");
-            child.transform.SetParent(transform);
-            child.transform.localPosition = Vector3.zero;
-            child.transform.localScale = Vector3.one;
-            
-            var img = child.AddComponent<Image>();
-            var childRect = child.GetComponent<RectTransform>();
-            childRect.anchorMin = Vector2.zero;
-            childRect.anchorMax = Vector2.one;
-            childRect.sizeDelta = Vector2.zero;
-            childRect.anchoredPosition = Vector2.zero;
-            
-            lineImage = img;
         }
-    
+
         public void SetConnection(RectTransform start, RectTransform end, Color color)
         {
             // Убедимся что компоненты инициализированы
@@ -113,7 +98,7 @@ namespace UI
                 // Защита от нулевой дистанции
                 if (distance < 0.01f)
                 {
-                    _rectTransform.sizeDelta = new Vector2(0, 6f);
+                    _rectTransform.sizeDelta = new Vector2(0, _rectTransform.sizeDelta.y);
                     return;
                 }
             
@@ -121,7 +106,7 @@ namespace UI
             
                 // Настраиваем RectTransform
                 _rectTransform.anchoredPosition = (startPos + endPos) / 2f;
-                _rectTransform.sizeDelta = new Vector2(distance, 6f); // Толщина 6px
+                _rectTransform.sizeDelta = new Vector2(distance, _rectTransform.sizeDelta.y);
                 _rectTransform.pivot = new Vector2(0.5f, 0.5f);
                 _rectTransform.rotation = Quaternion.Euler(0, 0, angle);
             }

@@ -34,14 +34,21 @@ namespace UI
             // Автозаполнение имени сохранения по умолчанию
             if (saveNameInput != null)
             {
-                saveNameInput.text = $"{defaultSaveName} {DateTime.Now:HH:mm}";
+                saveNameInput.text = $"{defaultSaveName} {DateTime.Now:HH-mm}";
                 saveNameInput.onEndEdit.AddListener(OnSaveNameChanged);
             }
         }
         
         private void OnEnable()
         {
+            if (SaveManager.Instance != null) SaveManager.Instance.OnGameSaved += RefreshSaveList;
             RefreshSaveList();
+        }
+
+        private void OnDisable()
+        {
+            if (SaveManager.Instance != null) SaveManager.Instance.OnGameSaved -= RefreshSaveList;
+            ClearSaveEntries();
         }
         
         private void InitializeButtons()
@@ -86,7 +93,8 @@ namespace UI
             // Показываем количество сохранений
             if (saveCountText != null)
             {
-                saveCountText.text = $"Ручных сохранений: {manualSaves.Count}/{SaveManager.Instance.maxManualSaves}";
+                saveCountText.text = LocalizationManager.LocalizationManager.Instance.GetString("game-ui_count",
+                    manualSaves.Count.ToString(), SaveManager.Instance.maxManualSaves.ToString());
             }
             
             // Отображаем сохранения
@@ -122,6 +130,7 @@ namespace UI
         {
             foreach (var entry in _saveEntries)
             {
+                entry.SetActive(false);
                 Destroy(entry);
             }
             _saveEntries.Clear();
@@ -129,16 +138,15 @@ namespace UI
         
         private void OnSaveSelected(SaveGameInfo saveInfo)
         {
-            // При выборе существующего сохранения спрашиваем подтверждение перезаписи
-            ShowOverwriteConfirmation(saveInfo.saveName);
+            saveNameInput.text = MainMenuSaveEntryUI.GetDisplayName(saveInfo.saveName);
+            saveNameInput.ActivateInputField();
         }
-        
+
         private void OnSaveDeleted(SaveGameInfo saveInfo)
         {
             // Подтверждение удаления
             if (SaveManager.Instance != null)
             {
-                // Можно добавить диалог подтверждения здесь
                 SaveManager.Instance.DeleteSave(saveInfo.saveName);
                 RefreshSaveList();
             }
@@ -151,7 +159,7 @@ namespace UI
             string saveName = saveNameInput?.text;
             if (string.IsNullOrWhiteSpace(saveName))
             {
-                saveName = $"{defaultSaveName} {DateTime.Now:HH:mm:ss}";
+                saveName = $"{defaultSaveName} {DateTime.Now:HH-mm-ss}";
             }
             
             SaveManager.Instance.CreateManualSave(saveName);
@@ -162,31 +170,14 @@ namespace UI
                 saveNameInput.text = "";
             }
             
-            // Обновляем список
-            RefreshSaveList();
-            
-            // Показываем сообщение об успешном сохранении
-            ShowSaveNotification($"Игра сохранена: {saveName}");
         }
-        
+
         private void QuickSave()
         {
             if (SaveManager.Instance != null)
             {
                 SaveManager.Instance.QuickSave();
                 ShowSaveNotification("Быстрое сохранение выполнено");
-                RefreshSaveList();
-            }
-        }
-        
-        private void ShowOverwriteConfirmation(string existingSaveName)
-        {
-            // Здесь можно реализовать диалог подтверждения
-            // Для простоты сразу перезаписываем
-            if (SaveManager.Instance != null)
-            {
-                SaveManager.Instance.CreateManualSave(existingSaveName.Replace("manual_", ""));
-                ShowSaveNotification($"Сохранение перезаписано: {existingSaveName}");
                 RefreshSaveList();
             }
         }
@@ -203,7 +194,7 @@ namespace UI
             if (string.IsNullOrWhiteSpace(newName))
             {
                 if (saveNameInput != null)
-                    saveNameInput.text = $"{defaultSaveName} {DateTime.Now:HH:mm}";
+                    saveNameInput.text = $"{defaultSaveName} {DateTime.Now:HH-mm}";
             }
         }
         

@@ -111,7 +111,7 @@ namespace UI
                     {
                         var status = prereqNode.isUnlocked ? "✓" : "✗";
                         prereqText.text = $"{status} {prereqNode.GetLocalizedName()}";
-                        prereqText.color = prereqNode.isUnlocked ? Color.green : Color.red;
+                        prereqText.color = prereqNode.isUnlocked ? new Color32(121, 245, 205, 255) : new Color32(255, 150, 131, 255);
                     }
                 }
             }

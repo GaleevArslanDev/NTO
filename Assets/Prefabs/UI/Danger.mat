@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Danger
+  m_Shader: {fileID: 4800000, guid: a186caf31c630f349b6cccb5bc048c98, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 0
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties:
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Corner: 0.2
+    - _Style: 1
+    - _Thickness: 1.6
+    m_Colors:
+    - _Top: {r: 0.360784, g: 0.207843, b: 0.27451, a: 1}
+    - _Bottom: {r: 0.160784, g: 0.117647, b: 0.215686, a: 1}
+    - _Edge: {r: 0.85098, g: 0.478431, b: 0.439216, a: 1}
+    - _Accent: {r: 1, g: 0.686275, b: 0.521569, a: 1}
+  m_BuildTextureStacks: []

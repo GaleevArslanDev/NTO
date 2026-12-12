@@ -615,4 +615,23 @@ E или Esc — закрыть</string>
 	<string name="saves-panel_damaged">Файл повреждён</string>
 	<string name="saves-panel_hint">Начните новую игру, чтобы создать первое сохранение.</string>
 	<string name="saves-panel_empty">Нет сохранений</string>
+	<string name="game-ui_pause">Пауза</string>
+	<string name="game-ui_write">Сохранить</string>
+	<string name="game-ui_copy">Взять имя</string>
+	<string name="game-ui_delete">Удалить</string>
+	<string name="game-ui_confirm">Точно удалить?</string>
+	<string name="game-ui_input">Название сохранения</string>
+	<string name="game-ui_exit">Выйти из игры?</string>
+	<string name="game-ui_available">Доступные</string>
+	<string name="game-ui_active">В работе</string>
+	<string name="game-ui_done">Завершённые</string>
+	<string name="game-ui_turnin">Сдать задание</string>
+	<string name="game-ui_tutorial">Управление</string>
+	<string name="game-ui_continue">E  /  Esc     Продолжить</string>
+	<string name="game-ui_upgrade">Изучить</string>
+	<string name="game-ui_cost">Требуется</string>
+	<string name="game-ui_benefits">Улучшения</string>
+	<string name="game-ui_tech">Общие</string>
+	<string name="game-ui_count">Сохранения: {0} / {1}</string>
+	<string name="game-ui_empty">Нет ручных сохранений</string>
 </resources>

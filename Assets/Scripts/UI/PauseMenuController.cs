@@ -150,13 +150,6 @@ namespace UI
             // Включаем меню сохранения
             saveMenuPanel.SetActive(true);
             _currentSubMenu = saveMenuPanel;
-            
-            // Обновляем список сохранений
-            var saveMenu = saveMenuPanel.GetComponent<SaveMenuUI>();
-            if (saveMenu != null)
-            {
-                saveMenu.RefreshSaveList();
-            }
         }
         
         private void OpenLoadMenu()
@@ -170,13 +163,6 @@ namespace UI
             // Включаем меню загрузки
             loadMenuPanel.SetActive(true);
             _currentSubMenu = loadMenuPanel;
-            
-            // Обновляем список сохранений
-            var loadMenu = loadMenuPanel.GetComponent<LoadMenuUI>();
-            if (loadMenu != null)
-            {
-                loadMenu.RefreshSaveList();
-            }
         }
         
         private void OpenSettings()

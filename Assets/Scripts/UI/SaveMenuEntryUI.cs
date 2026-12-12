@@ -18,6 +18,7 @@ namespace UI
         [SerializeField] private Button deleteButton;
         [SerializeField] private GameObject corruptedIndicator;
         
+        private Texture2D _preview;
         private SaveGameInfo _saveInfo;
         private Action<SaveGameInfo> _onSelectCallback;
         private Action<SaveGameInfo> _onDeleteCallback;
@@ -50,13 +51,17 @@ namespace UI
             // Отображаем время сохранения
             if (timestampText != null)
             {
-                timestampText.text = _saveInfo.timestamp;
+                timestampText.text = DateTime.TryParseExact(_saveInfo.timestamp, "yyyy-MM-dd HH:mm:ss",
+                    System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None,
+                    out var date) ? date.ToString("dd.MM.yyyy   HH:mm") : _saveInfo.timestamp;
             }
             
             // Отображаем уровень игрока
             if (playerLevelText != null)
             {
-                playerLevelText.text = $"Ур. {_saveInfo.playerLevel}";
+                playerLevelText.gameObject.SetActive(!_saveInfo.isCorrupted);
+                playerLevelText.text = LocalizationManager.LocalizationManager.Instance
+                    .GetString("save-entry_player-level-label", _saveInfo.playerLevel.ToString());
             }
             
             // Отображаем локацию
@@ -68,11 +73,9 @@ namespace UI
             // Загружаем и отображаем скриншот
             if (screenshotImage != null && SaveManager.Instance != null)
             {
-                var screenshotTexture = SaveManager.Instance.LoadScreenshotFromBase64(_saveInfo.screenshotData);
-                if (screenshotTexture != null)
-                {
-                    screenshotImage.texture = screenshotTexture;
-                }
+                _preview = SaveManager.Instance.LoadScreenshotFromBase64(_saveInfo.screenshotData);
+                screenshotImage.texture = _preview;
+                screenshotImage.gameObject.SetActive(_preview != null);
             }
             
             // Показываем индикатор повреждения
@@ -82,44 +85,39 @@ namespace UI
             }
         }
         
-        private string GetDisplayName(string saveName)
-        {
-            if (saveName.StartsWith("manual_"))
-            {
-                // Извлекаем имя из названия файла
-                string cleanName = saveName.Replace("manual_", "");
-                
-                // Пытаемся удалить временную метку
-                int lastUnderscore = cleanName.LastIndexOf('_');
-                if (lastUnderscore > 0)
-                {
-                    // Проверяем, является ли часть после последнего подчеркивания временной меткой
-                    string timestampPart = cleanName.Substring(lastUnderscore + 1);
-                    if (timestampPart.Length == 6 && timestampPart.Contains(":") ||
-                        timestampPart.Length == 8 && timestampPart.Contains(":"))
-                    {
-                        cleanName = cleanName.Substring(0, lastUnderscore);
-                    }
-                }
-                
-                return string.IsNullOrEmpty(cleanName) ? "Ручное сохранение" : cleanName;
-            }
-            
-            return saveName;
-        }
-        
+        private static string GetDisplayName(string name) => MainMenuSaveEntryUI.GetDisplayName(name);
+
         private void OnSelectClicked()
         {
             _onSelectCallback?.Invoke(_saveInfo);
         }
         
+        private Coroutine _pendingDelete;
+
         private void OnDeleteClicked()
         {
+            if (_pendingDelete == null)
+            {
+                _pendingDelete = StartCoroutine(ConfirmDelete());
+                return;
+            }
+            StopCoroutine(_pendingDelete);
+            _pendingDelete = null;
             _onDeleteCallback?.Invoke(_saveInfo);
+        }
+
+        private System.Collections.IEnumerator ConfirmDelete()
+        {
+            var label = deleteButton.GetComponentInChildren<TextMeshProUGUI>();
+            label.text = LocalizationManager.LocalizationManager.Instance.GetString("game-ui_confirm");
+            yield return new WaitForSecondsRealtime(3f);
+            label.text = LocalizationManager.LocalizationManager.Instance.GetString("game-ui_delete");
+            _pendingDelete = null;
         }
         
         private void OnDestroy()
         {
+            if (_preview != null) Destroy(_preview);
             if (selectButton != null)
                 selectButton.onClick.RemoveListener(OnSelectClicked);
             

@@ -46,7 +46,7 @@ namespace UI
             if (_preview != null) Destroy(_preview);
         }
 
-        private string GetDisplayName(string saveName)
+        internal static string GetDisplayName(string saveName)
         {
             if (saveName == "autosave") return LocalizationManager.LocalizationManager.Instance.GetString("save_autosave");
             if (saveName == "quicksave") return LocalizationManager.LocalizationManager.Instance.GetString("save_quicksave");

@@ -48,7 +48,6 @@ namespace UI
             // Добавляем обработчик клика на всю запись для режима просмотра
             if (isNpcMode) return;
             var entryButton = GetComponent<Button>();
-            if (entryButton == null) entryButton = gameObject.AddComponent<Button>();
             entryButton.onClick.AddListener(OnSelectClicked);
         }
     

@@ -160,7 +160,7 @@ namespace UI
             _forcedTree = null;
 
             // Показываем все деревья в режиме просмотра
-            ShowTechTree(_currentTree);
+            ShowTechTree(_currentTree ?? forgeTree);
 
             // Скрываем панель NPC режима
             if (upgradeModePanel != null)
@@ -359,7 +359,7 @@ namespace UI
             GenerateTreeUI();
 
             // Если панель деталей открыта, обновляем её
-            if (detailsPanel != null && detailsPanel.IsVisible && _currentTree != null)
+            if (detailsPanel != null && detailsPanel.IsVisible && _currentTree != null && _selectedNode != null)
             {
                 // Находим текущий узел в обновленном дереве
                 var currentNode = _currentTree.nodes.Find(n => n.nodeId == _selectedNode.nodeId);
@@ -388,7 +388,7 @@ namespace UI
             isUIOpen = true;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            ShowTechTree(_currentTree);
+            ShowTechTree(_currentTree ?? forgeTree);
         }
 
         public void CloseTechTree()
@@ -411,6 +411,7 @@ namespace UI
 
         public void ShowNodeDetails(TechNode node)
         {
+            _selectedNode = node;
             if (detailsPanel != null)
             {
                 detailsPanel.ShowDetails(node, _currentTree, _isUpgradeMode);

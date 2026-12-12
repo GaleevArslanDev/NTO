@@ -99,7 +99,7 @@ namespace UI
             }
             
             // Ждем завершения сохранения
-            yield return new WaitForSeconds(saveDelay);
+            yield return new WaitForSecondsRealtime(saveDelay);
             
             // Выходим из приложения
             QuitApplication();
