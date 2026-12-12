@@ -1,372 +1,174 @@
 using UnityEngine;
-using System.Collections.Generic;
 
 public class CloudSpawner : MonoBehaviour
 {
-    [Header("Spawn Settings")]
+    [Header("Pool вЂў built at scene start")]
+    [Tooltip("Cloud models. Each root needs CloudMovement and a mesh renderer.")]
     [SerializeField] private GameObject[] cloudPrefabs;
-    [SerializeField] private float spawnRate = 2f;
-    [SerializeField] private int maxClouds = 20;
+    [Tooltip("Shared fade material with a _Color property.")]
+    [SerializeField] private Material cloudMaterial;
+    [Range(1, 150)] [SerializeField] private int cloudCount = 56;
+    [Tooltip("Fraction of Cloud Count populated on startup.")]
+    [Range(0, 1)] [SerializeField] private float cloudDensity = 0.85f;
+    [SerializeField] private bool castShadows;
 
-    [Header("Spawn Area")]
-    [SerializeField] private Transform spawnZone;
-    [SerializeField] private Vector3 spawnAreaSize = new Vector3(100f, 30f, 100f);
+    [Header("Sky volume вЂў world units")]
+    [Tooltip("Optional center. Defaults to the main camera. Only X and Z are used.")]
+    [SerializeField] private Transform observer;
+    [Min(10)] [SerializeField] private float spawnRadius = 680;
+    [Tooltip("Hard outer edge of the fade band.")]
+    [Min(11)] [SerializeField] private float despawnDistance = 835;
+    [Min(1)] [SerializeField] private float minHeight = 145;
+    [Min(1)] [SerializeField] private float maxHeight = 265;
+    [Tooltip("Horizontal span before random yaw and aspect variation.")]
+    [Min(1)] [SerializeField] private float minScale = 85;
+    [Min(1)] [SerializeField] private float maxScale = 175;
+    [Tooltip("Yaw in degrees, relative to the model's original rotation.")]
+    [SerializeField] private Vector2 rotationRange = new Vector2(0, 360);
+    [Range(0, 0.3f)] [SerializeField] private float aspectVariation = 0.14f;
 
-    [Header("Cloud Settings")]
-    [SerializeField] private Vector2 speedRange = new Vector2(3f, 8f);
-    [SerializeField] private Vector2 scaleRange = new Vector2(0.8f, 1.5f);
-    [SerializeField] private Vector2 rotationRange = new Vector2(-15f, 15f);
+    [Header("Wind and visibility")]
+    [Tooltip("World X and Z. Zero pauses drift.")]
+    [SerializeField] private Vector2 windDirection = new Vector2(0.25f, 1);
+    [Min(0)] [SerializeField] private float minSpeed = 4;
+    [Min(0)] [SerializeField] private float maxSpeed = 6;
+    [Tooltip("Seconds to reach full opacity after recycling.")]
+    [Min(0.1f)] [SerializeField] private float fadeInDuration = 8;
+    [Tooltip("Seconds to fade outside Spawn Radius, capped by Despawn Distance.")]
+    [Min(0.1f)] [SerializeField] private float fadeOutDuration = 10;
 
-    [Header("Spacing Settings")]
-    [SerializeField] private float minCloudDistance = 10f;
-    [SerializeField] private int maxSpawnAttempts = 30;
+    private readonly System.Random _random = new System.Random();
+    private CloudMovement[] _pool;
+    private MaterialPropertyBlock _block;
 
-    [Header("Hot Spawn Settings")]
-    [SerializeField] private bool useHotSpawn = true; // Включить горячий спавн
-    [SerializeField] private int initialCloudCount = 15; // Количество облаков при старте
-    [SerializeField] private float hotSpawnMinDistance = 8f; // Минимальное расстояние при горячем спавне
-    [SerializeField] private bool fillSpawnArea = true; // Равномерно заполнить всю зону
+    private Vector3 Wind => new Vector3(windDirection.x, 0, windDirection.y).normalized;
 
-    [Header("Movement Direction")]
-    [SerializeField] private Vector3 movementDirection = Vector3.forward;
-
-    private List<GameObject> activeClouds = new List<GameObject>();
-    private float spawnTimer = 0f;
-    private Bounds spawnBounds;
-
-    void Start()
+    private void OnValidate()
     {
-        if (spawnZone == null)
-        {
-            spawnZone = transform;
-        }
-
-        spawnBounds = new Bounds(spawnZone.position, spawnAreaSize);
-
-        // Горячий спавн при старте
-        if (useHotSpawn)
-        {
-            PerformHotSpawn();
-        }
-        else
-        {
-            // Старый метод (постепенный спавн)
-            int initialClouds = Mathf.Min(maxClouds / 2, 10);
-            for (int i = 0; i < initialClouds; i++)
-            {
-                TrySpawnCloudWithSpacing(100);
-            }
-        }
+        despawnDistance = Mathf.Max(spawnRadius + 1, despawnDistance);
+        maxHeight = Mathf.Max(minHeight, maxHeight);
+        maxScale = Mathf.Max(minScale, maxScale);
+        maxSpeed = Mathf.Max(minSpeed, maxSpeed);
     }
 
-    void Update()
+    private float Sample(float min, float max) => Mathf.Lerp(min, max, (float)_random.NextDouble());
+
+    private void Start()
     {
-        spawnTimer += Time.deltaTime;
-        if (spawnTimer >= spawnRate && activeClouds.Count < maxClouds)
+        if (!cloudMaterial || !cloudMaterial.HasProperty("_Color") || cloudPrefabs == null || cloudPrefabs.Length == 0)
         {
-            if (TrySpawnCloudWithSpacing(maxSpawnAttempts))
-            {
-                spawnTimer = 0f;
-            }
+            Debug.LogError("Assign the cloud prefabs and fade material.", this);
+            enabled = false;
+            return;
         }
 
-        RemoveDistantClouds();
-    }
-
-    // Горячий спавн - мгновенное создание облаков по всей зоне
-    void PerformHotSpawn()
-    {
-        if (!fillSpawnArea)
+        foreach (var prefab in cloudPrefabs)
         {
-            // Простой случайный спавн с расстоянием
-            for (int i = 0; i < initialCloudCount && activeClouds.Count < maxClouds; i++)
-            {
-                TrySpawnCloudWithSpacing(50, hotSpawnMinDistance);
-            }
-        }
-        else
-        {
-            // Равномерное заполнение всей зоны спавна
-            FillSpawnAreaUniformly();
-        }
-    }
-
-    // Метод равномерного заполнения зоны спавна
-    void FillSpawnAreaUniformly()
-    {
-        if (cloudPrefabs.Length == 0) return;
-
-        // Рассчитываем оптимальное количество облаков для равномерного распределения
-        float cellSize = Mathf.Max(minCloudDistance, hotSpawnMinDistance);
-        int cellsX = Mathf.FloorToInt(spawnAreaSize.x / cellSize);
-        int cellsY = Mathf.FloorToInt(spawnAreaSize.y / (cellSize * 0.7f)); // Меньше по вертикали
-        int cellsZ = Mathf.FloorToInt(spawnAreaSize.z / cellSize);
-
-        int totalCells = cellsX * cellsY * cellsZ;
-        int cloudsToSpawn = Mathf.Min(initialCloudCount, totalCells, maxClouds);
-
-        Debug.Log($"Hot spawn: {cloudsToSpawn} clouds in {cellsX}x{cellsY}x{cellsZ} grid");
-
-        // Создаем список всех возможных позиций в сетке
-        List<Vector3> gridPositions = new List<Vector3>();
-
-        for (int x = 0; x < cellsX; x++)
-        {
-            for (int y = 0; y < cellsY; y++)
-            {
-                for (int z = 0; z < cellsZ; z++)
-                {
-                    // Центр ячейки
-                    Vector3 cellCenter = new Vector3(
-                        (x + 0.5f) * cellSize - spawnAreaSize.x / 2,
-                        (y + 0.5f) * cellSize * 0.7f - spawnAreaSize.y / 2,
-                        (z + 0.5f) * cellSize - spawnAreaSize.z / 2
-                    );
-
-                    gridPositions.Add(spawnZone.position + cellCenter);
-                }
-            }
-        }
-
-        // Перемешиваем позиции для случайного распределения
-        ShuffleList(gridPositions);
-
-        // Спавним облака в перемешанных позициях
-        int spawnedCount = 0;
-        foreach (Vector3 gridPos in gridPositions)
-        {
-            if (spawnedCount >= cloudsToSpawn) break;
-
-            // Добавляем небольшой случайный сдвиг
-            Vector3 jitter = new Vector3(
-                Random.Range(-cellSize * 0.3f, cellSize * 0.3f),
-                Random.Range(-cellSize * 0.15f, cellSize * 0.15f),
-                Random.Range(-cellSize * 0.3f, cellSize * 0.3f)
-            );
-
-            Vector3 spawnPos = gridPos + jitter;
-
-            // Проверяем, не выходит ли за границы
-            if (IsInsideSpawnArea(spawnPos))
-            {
-                SpawnCloudAtPosition(spawnPos, true);
-                spawnedCount++;
-            }
-        }
-
-        // Если не удалось равномерно разместить, добавляем случайные
-        while (spawnedCount < cloudsToSpawn && spawnedCount < maxClouds)
-        {
-            if (TrySpawnCloudWithSpacing(20, hotSpawnMinDistance * 0.8f))
-            {
-                spawnedCount++;
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        Debug.Log($"Hot spawn completed: {spawnedCount} clouds spawned");
-    }
-
-    // Метод для перемешивания списка
-    void ShuffleList<T>(List<T> list)
-    {
-        for (int i = 0; i < list.Count; i++)
-        {
-            T temp = list[i];
-            int randomIndex = Random.Range(i, list.Count);
-            list[i] = list[randomIndex];
-            list[randomIndex] = temp;
-        }
-    }
-
-    // Проверка, находится ли позиция внутри зоны спавна
-    bool IsInsideSpawnArea(Vector3 position)
-    {
-        Vector3 localPos = position - spawnZone.position;
-
-        return Mathf.Abs(localPos.x) <= spawnAreaSize.x / 2 &&
-               Mathf.Abs(localPos.y) <= spawnAreaSize.y / 2 &&
-               Mathf.Abs(localPos.z) <= spawnAreaSize.z / 2;
-    }
-
-    // Обновленный метод спавна с поддержкой горячего спавна
-    bool TrySpawnCloudWithSpacing(int maxAttempts, float customMinDistance = -1)
-    {
-        if (cloudPrefabs.Length == 0)
-        {
-            Debug.LogWarning("No cloud prefabs assigned!");
-            return false;
-        }
-
-        float distanceToCheck = customMinDistance > 0 ? customMinDistance : minCloudDistance;
-
-        for (int attempt = 0; attempt < maxAttempts; attempt++)
-        {
-            Vector3 randomPosition = new Vector3(
-                Random.Range(-spawnAreaSize.x / 2, spawnAreaSize.x / 2),
-                Random.Range(-spawnAreaSize.y / 2, spawnAreaSize.y / 2),
-                Random.Range(-spawnAreaSize.z / 2, spawnAreaSize.z / 2)
-            );
-
-            Vector3 spawnPosition = spawnZone.position + randomPosition;
-
-            // Проверяем расстояние до других облаков
-            bool tooClose = false;
-            foreach (GameObject cloud in activeClouds)
-            {
-                if (cloud == null) continue;
-
-                float distance = Vector3.Distance(spawnPosition, cloud.transform.position);
-                if (distance < distanceToCheck)
-                {
-                    tooClose = true;
-                    break;
-                }
-            }
-
-            // Если позиция подходящая, спавним облако
-            if (!tooClose || attempt == maxAttempts - 1)
-            {
-                SpawnCloudAtPosition(spawnPosition, customMinDistance > 0);
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    void SpawnCloudAtPosition(Vector3 position, bool isHotSpawn = false)
-    {
-        GameObject cloudPrefab = cloudPrefabs[Random.Range(0, cloudPrefabs.Length)];
-        GameObject cloud = Instantiate(cloudPrefab, position, Quaternion.identity);
-
-        // Применяем случайный поворот
-        Vector3 randomRotation = new Vector3(
-            Random.Range(rotationRange.x, rotationRange.y),
-            Random.Range(rotationRange.x, rotationRange.y),
-            Random.Range(rotationRange.x, rotationRange.y)
-        );
-        cloud.transform.rotation = Quaternion.Euler(randomRotation);
-
-        // Применяем случайный размер
-        float randomScale = Random.Range(scaleRange.x, scaleRange.y);
-        cloud.transform.localScale = Vector3.one * randomScale;
-
-        // Добавляем компонент для движения
-        CloudMovement movement = cloud.AddComponent<CloudMovement>();
-
-        // Для горячего спавна можно сделать случайное смещение по времени
-        float speed = Random.Range(speedRange.x, speedRange.y);
-        if (isHotSpawn)
-        {
-            // Слегка варьируем скорость для более натурального вида
-            speed *= Random.Range(0.8f, 1.2f);
-        }
-
-        movement.SetMovementSpeed(speed);
-        movement.SetMovementDirection(movementDirection);
-
-        activeClouds.Add(cloud);
-        cloud.transform.SetParent(transform);
-    }
-
-    // Улучшенный метод удаления облаков
-    void RemoveDistantClouds()
-    {
-        List<GameObject> cloudsToRemove = new List<GameObject>();
-
-        foreach (GameObject cloud in activeClouds)
-        {
-            if (cloud == null)
-            {
-                cloudsToRemove.Add(cloud);
+            if (prefab && prefab.GetComponent<CloudMovement>() && prefab.GetComponentInChildren<MeshRenderer>())
                 continue;
+            Debug.LogError("Every cloud needs CloudMovement on its root and a MeshRenderer.", this);
+            enabled = false;
+            return;
+        }
+
+        _block = new MaterialPropertyBlock();
+        _pool = new CloudMovement[Mathf.RoundToInt(cloudCount * cloudDensity)];
+    }
+
+    private void LateUpdate()
+    {
+        if (!observer || !observer.gameObject.activeInHierarchy)
+        {
+            Camera camera = Camera.main;
+            if (!camera) return;
+            observer = camera.transform;
+        }
+
+        Vector3 origin = observer.position;
+        Vector3 wind = Wind;
+        float dt = Time.deltaTime;
+        for (int i = 0; i < _pool.Length; i++)
+        {
+            CloudMovement cloud = _pool[i];
+            if (!cloud)
+            {
+                var prefab = cloudPrefabs[_random.Next(cloudPrefabs.Length)];
+                cloud = Instantiate(prefab, transform).GetComponent<CloudMovement>();
+                cloud.Initialize(cloudMaterial, castShadows);
+                Place(cloud, origin, wind, true);
+                _pool[i] = cloud;
             }
 
-            // Вектор от центра зоны к облаку
-            Vector3 toCloud = cloud.transform.position - spawnZone.position;
+            if (cloud.Advance(origin, wind, dt, spawnRadius, despawnDistance,
+                    fadeInDuration, fadeOutDuration, _block))
+                Place(cloud, origin, wind, false);
+        }
+    }
 
-            // Проекция на направление движения
-            if (movementDirection != Vector3.zero)
+    private void Place(CloudMovement cloud, Vector3 origin, Vector3 wind, bool prefill)
+    {
+        // Pick the least crowded candidate. Fixed work even with a very dense sky.
+        Vector3 best = origin;
+        float bestGap = -1;
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            Vector3 point;
+            if (prefill || wind == Vector3.zero)
             {
-                float dot = Vector3.Dot(toCloud.normalized, movementDirection.normalized);
-                float distance = toCloud.magnitude;
-
-                // Разные пороги удаления в зависимости от направления
-                float removeDistance = dot > 0.5f ?
-                    Mathf.Max(spawnAreaSize.x, spawnAreaSize.z) * 2.5f :
-                    Mathf.Max(spawnAreaSize.x, spawnAreaSize.z) * 1.8f;
-
-                if (distance > removeDistance)
-                {
-                    cloudsToRemove.Add(cloud);
-                }
+                float angle = Sample(0, 2 * Mathf.PI);
+                float radius = spawnRadius * Mathf.Sqrt(Sample(0, 1));
+                point = origin + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius;
             }
             else
             {
-                // Если нет направления движения, используем сферическую проверку
-                if (toCloud.magnitude > Mathf.Max(spawnAreaSize.x, spawnAreaSize.y, spawnAreaSize.z) * 2f)
-                {
-                    cloudsToRemove.Add(cloud);
-                }
+                // Sample across the wind front, including the edges of the disk.
+                float lateral = Sample(-0.99f, 0.99f);
+                Vector3 side = new Vector3(wind.z, 0, -wind.x);
+                point = origin + (side * lateral - wind * Mathf.Sqrt(1 - lateral * lateral))
+                    * (spawnRadius * Sample(0.9f, 0.995f));
             }
+
+            float gap = float.MaxValue;
+            foreach (var other in _pool)
+            {
+                if (!other || other == cloud) continue;
+                Vector3 offset = other.Center - point;
+                offset.y = 0;
+                gap = Mathf.Min(gap, offset.sqrMagnitude);
+            }
+            if (gap <= bestGap) continue;
+            best = point;
+            bestGap = gap;
         }
 
-        // Удаляем помеченные облака
-        foreach (GameObject cloud in cloudsToRemove)
-        {
-            if (cloud != null)
-            {
-                Destroy(cloud);
-            }
-            activeClouds.Remove(cloud);
-        }
+        best.y = Sample(minHeight, maxHeight);
+        cloud.Place(best, Sample(minScale, maxScale), Sample(rotationRange.x, rotationRange.y),
+            Sample(1 - aspectVariation, 1 + aspectVariation), Sample(minSpeed, maxSpeed), prefill);
     }
 
-    // Публичный метод для принудительного перезаполнения зоны
-    public void RefillSpawnArea()
+    private void OnDrawGizmosSelected()
     {
-        // Удаляем старые облака
-        foreach (GameObject cloud in activeClouds)
-        {
-            if (cloud != null)
-            {
-                Destroy(cloud);
-            }
-        }
-        activeClouds.Clear();
-
-        // Заполняем заново
-        PerformHotSpawn();
+        Transform focus = observer ? observer : Camera.main ? Camera.main.transform : transform;
+        Vector3 center = focus.position;
+        center.y = minHeight;
+        Gizmos.color = Color.cyan;
+        DrawRing(center, spawnRadius);
+        center.y = maxHeight;
+        DrawRing(center, spawnRadius);
+        Gizmos.color = Color.yellow;
+        DrawRing(center, despawnDistance);
+        Gizmos.DrawRay(center, Wind * spawnRadius);
     }
 
-    // Визуализация в редакторе
-    void OnDrawGizmosSelected()
+    private static void DrawRing(Vector3 center, float radius)
     {
-        if (spawnZone == null) return;
-
-        // Зона спавна
-        Gizmos.color = new Color(0, 1, 0, 0.2f);
-        Gizmos.DrawCube(spawnZone.position, spawnAreaSize);
-        Gizmos.color = Color.green;
-        Gizmos.DrawWireCube(spawnZone.position, spawnAreaSize);
-
-        // Минимальное расстояние
-        Gizmos.color = new Color(1, 0, 0, 0.1f);
-        foreach (GameObject cloud in activeClouds)
+        Vector3 previous = center + Vector3.right * radius;
+        for (int i = 1; i <= 64; i++)
         {
-            if (cloud != null)
-            {
-                Gizmos.DrawSphere(cloud.transform.position, minCloudDistance / 2);
-            }
+            float angle = i * Mathf.PI / 32;
+            Vector3 next = center + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * radius;
+            Gizmos.DrawLine(previous, next);
+            previous = next;
         }
-
-        // Направление движения
-        Gizmos.color = Color.blue;
-        Gizmos.DrawRay(spawnZone.position, movementDirection.normalized * 20f);
-        Gizmos.DrawSphere(spawnZone.position + movementDirection.normalized * 20f, 1f);
     }
 }

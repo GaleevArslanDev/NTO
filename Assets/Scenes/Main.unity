@@ -27471,9 +27471,9 @@ RectTransform:
   m_Father: {fileID: 487532537}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 959.99994, y: 540}
-  m_SizeDelta: {x: 1920, y: 1080}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!4 &700762996 stripped
 Transform:
@@ -34856,7 +34856,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f8ace2f01aaf489a83d6bbcf72857b5f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  assistantPanel: {fileID: 1856656246}
+  portrait: {fileID: 1416469386}
+  faceResponse: 24
+  mouthOpening: 0.94
+  assistantVisual: {fileID: 1416469384}
   speechText: {fileID: 1169514892}
   speechBubble: {fileID: 1856656250}
   assistantRectTransform: {fileID: 901487142}
@@ -46457,7 +46460,6 @@ GameObject:
   - component: {fileID: 1169514890}
   - component: {fileID: 1169514893}
   - component: {fileID: 1169514892}
-  - component: {fileID: 1169514891}
   m_Layer: 5
   m_Name: SpeechText
   m_TagString: Untagged
@@ -46484,20 +46486,6 @@ RectTransform:
   m_AnchoredPosition: {x: 200, y: -53.14}
   m_SizeDelta: {x: 394, y: 0}
   m_Pivot: {x: 0.5, y: 0}
---- !u!114 &1169514891
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1169514889}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_HorizontalFit: 0
-  m_VerticalFit: 2
 --- !u!114 &1169514892
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46553,7 +46541,7 @@ MonoBehaviour:
   m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_wordSpacing: 0
@@ -46579,7 +46567,7 @@ MonoBehaviour:
   m_geometrySortingOrder: 0
   m_IsTextObjectScaleStatic: 0
   m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
+  m_useMaxVisibleDescender: 0
   m_pageToDisplay: 1
   m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
@@ -53442,20 +53430,24 @@ MonoBehaviour:
   cloudPrefabs:
   - {fileID: 2532457351249807336, guid: 56ca7046c0d4be244a9e8b00ad2f2ea9, type: 3}
   - {fileID: 1764370842721519874, guid: b972554292c778c4d99d3d3b706fdb52, type: 3}
-  spawnRate: 3
-  maxClouds: 120
-  spawnZone: {fileID: 1341208047}
-  spawnAreaSize: {x: 1200, y: 300, z: 5}
-  speedRange: {x: 3, y: 16}
-  scaleRange: {x: 700, y: 900}
-  rotationRange: {x: -360, y: 360}
-  minCloudDistance: 10
-  maxSpawnAttempts: 30
-  useHotSpawn: 1
-  initialCloudCount: 30
-  hotSpawnMinDistance: 70
-  fillSpawnArea: 1
-  movementDirection: {x: 0, y: 0, z: 1}
+  cloudMaterial: {fileID: 2100000, guid: c272df02237647c8aff302ec97d65cca, type: 2}
+  cloudCount: 56
+  cloudDensity: 0.85
+  castShadows: 0
+  observer: {fileID: 0}
+  spawnRadius: 680
+  despawnDistance: 835
+  minHeight: 145
+  maxHeight: 265
+  minScale: 85
+  maxScale: 175
+  rotationRange: {x: 0, y: 360}
+  aspectVariation: 0.14
+  windDirection: {x: 0.25, y: 1}
+  minSpeed: 4
+  maxSpeed: 6
+  fadeInDuration: 8
+  fadeOutDuration: 10
 --- !u!4 &1341208047
 Transform:
   m_ObjectHideFlags: 0
@@ -56120,9 +56112,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 7f64240671a2d3592807140275a376b7, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -75686,11 +75678,11 @@ RectTransform:
   - {fileID: 1169514890}
   m_Father: {fileID: 901487142}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 100}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -12, y: 10}
   m_SizeDelta: {x: 430, y: 0}
-  m_Pivot: {x: 0.5, y: 0}
+  m_Pivot: {x: 1, y: 0}
 --- !u!114 &1856656248
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -75706,14 +75698,14 @@ MonoBehaviour:
   m_Padding:
     m_Left: 18
     m_Right: 18
-    m_Top: 18
-    m_Bottom: 18
+    m_Top: 24
+    m_Bottom: 24
   m_ChildAlignment: 4
   m_Spacing: 0
   m_ChildForceExpandWidth: 1
-  m_ChildForceExpandHeight: 1
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0

@@ -34,8 +34,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 42.5, y: -50}
-  m_SizeDelta: {x: 13, y: 66}
+  m_AnchoredPosition: {x: 42.833332, y: -49}
+  m_SizeDelta: {x: 23, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2636880869674436545
 CanvasRenderer:
@@ -57,8 +57,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 9e31c53046d024baf8c8d07ba9a77299, type: 2}
-  m_Color: {r: 0.454902, g: 1, b: 0.866667, a: 1}
+  m_Material: {fileID: 2100000, guid: a110731ce5fc719f5a15f3e4c252c177, type: 2}
+  m_Color: {r: 0.2088, g: 0.5684, b: 0.5568, a: 0.94}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -139,8 +139,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: f3eaf4631430d6c4bf730b107d7a491d, type: 2}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Material: {fileID: 2100000, guid: 43e5deaae1efe7abe5c3cabec2cc34e8, type: 2}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.96}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -169,16 +169,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 717b3eec2f5b36340b90f80816e98d9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxValue: 1
-  minValue: 0
-  divisionCount: 6
+  worldWidth: 1.15
+  heightOffset: 0.25
+  segmentColor: {r: 0.36, g: 0.98, b: 0.96, a: 1}
+  brightness: 0.58
+  opacity: 0.94
+  tilt: 0
+  spacing: 14.666667
+  fadeSpeed: 2
   divisions:
-  - {fileID: 7309367541833500415}
-  - {fileID: 3668538081823857087}
-  - {fileID: 7867147051833078564}
-  - {fileID: 850664841168773742}
-  - {fileID: 6027410578990955083}
-  - {fileID: 4893774022779757830}
+  - {fileID: 1729886418392691353}
+  - {fileID: 7835559262649988587}
+  - {fileID: 8878291759199975821}
+  - {fileID: 8676721505955540459}
+  - {fileID: 5769537398723867776}
+  - {fileID: 7379555539370509821}
 --- !u!1 &3668538081823857087
 GameObject:
   m_ObjectHideFlags: 0
@@ -213,8 +218,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 72.5, y: -50}
-  m_SizeDelta: {x: 13, y: 66}
+  m_AnchoredPosition: {x: 72.166664, y: -49}
+  m_SizeDelta: {x: 23, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1949930947458641506
 CanvasRenderer:
@@ -236,8 +241,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 9e31c53046d024baf8c8d07ba9a77299, type: 2}
-  m_Color: {r: 0.454902, g: 1, b: 0.866667, a: 1}
+  m_Material: {fileID: 2100000, guid: a110731ce5fc719f5a15f3e4c252c177, type: 2}
+  m_Color: {r: 0.2088, g: 0.5684, b: 0.5568, a: 0.94}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -288,8 +293,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 12.5, y: -50}
-  m_SizeDelta: {x: 13, y: 66}
+  m_AnchoredPosition: {x: 13.5, y: -49}
+  m_SizeDelta: {x: 23, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6928215973267920111
 CanvasRenderer:
@@ -311,8 +316,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 9e31c53046d024baf8c8d07ba9a77299, type: 2}
-  m_Color: {r: 0.454902, g: 1, b: 0.866667, a: 1}
+  m_Material: {fileID: 2100000, guid: a110731ce5fc719f5a15f3e4c252c177, type: 2}
+  m_Color: {r: 0.2088, g: 0.5684, b: 0.5568, a: 0.94}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -363,8 +368,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 27.5, y: -50}
-  m_SizeDelta: {x: 13, y: 66}
+  m_AnchoredPosition: {x: 28.166666, y: -49}
+  m_SizeDelta: {x: 23, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8303286933309977335
 CanvasRenderer:
@@ -386,8 +391,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 9e31c53046d024baf8c8d07ba9a77299, type: 2}
-  m_Color: {r: 0.454902, g: 1, b: 0.866667, a: 1}
+  m_Material: {fileID: 2100000, guid: a110731ce5fc719f5a15f3e4c252c177, type: 2}
+  m_Color: {r: 0.2088, g: 0.5684, b: 0.5568, a: 0.94}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -438,8 +443,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 87.5, y: -50}
-  m_SizeDelta: {x: 13, y: 66}
+  m_AnchoredPosition: {x: 86.83333, y: -49}
+  m_SizeDelta: {x: 23, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2769997742762397194
 CanvasRenderer:
@@ -461,8 +466,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 9e31c53046d024baf8c8d07ba9a77299, type: 2}
-  m_Color: {r: 0.454902, g: 1, b: 0.866667, a: 1}
+  m_Material: {fileID: 2100000, guid: a110731ce5fc719f5a15f3e4c252c177, type: 2}
+  m_Color: {r: 0.2088, g: 0.5684, b: 0.5568, a: 0.94}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -513,8 +518,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 57.5, y: -50}
-  m_SizeDelta: {x: 13, y: 66}
+  m_AnchoredPosition: {x: 57.5, y: -49}
+  m_SizeDelta: {x: 23, y: 78}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3848906818132072769
 CanvasRenderer:
@@ -536,8 +541,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 9e31c53046d024baf8c8d07ba9a77299, type: 2}
-  m_Color: {r: 0.454902, g: 1, b: 0.866667, a: 1}
+  m_Material: {fileID: 2100000, guid: a110731ce5fc719f5a15f3e4c252c177, type: 2}
+  m_Color: {r: 0.2088, g: 0.5684, b: 0.5568, a: 0.94}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -583,7 +588,7 @@ RectTransform:
   m_GameObject: {fileID: 7986577417025705363}
   m_LocalRotation: {x: 0.5, y: -0.5, z: 0.5, w: -0.5}
   m_LocalPosition: {x: 0, y: 0, z: 0.015001397}
-  m_LocalScale: {x: 0, y: 0.000014852318, z: 1}
+  m_LocalScale: {x: 0.000008093437, y: 0.000014852318, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6862565097487578163}

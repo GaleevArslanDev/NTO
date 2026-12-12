@@ -5,6 +5,7 @@ using Core;
 using Gameplay.Systems;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
 namespace UI
@@ -19,7 +20,7 @@ namespace UI
         private static readonly int IsSpeaking = Animator.StringToHash("IsSpeaking");
 
         [Header("UI References")]
-        [SerializeField] private GameObject assistantPanel;
+        [SerializeField] private RectTransform assistantVisual;
         [SerializeField] private TextMeshProUGUI speechText;
         [SerializeField] private CanvasGroup speechBubble;
         [SerializeField] private RectTransform assistantRectTransform;
@@ -64,6 +65,19 @@ namespace UI
         [Header("Story Mode")]
         [SerializeField] private List<string> storyCommentCategories = new List<string> { "StoryIntroduction", "StoryTutorial", "StoryGuide", "StoryVillage", "StoryFinal" };
 
+        [Header("Facial animation")]
+        [SerializeField] private Image portrait;
+        [Tooltip("Response speed of the mouth and eyebrows.")]
+        [Range(5, 50)] [SerializeField] private float faceResponse = 24;
+        [Tooltip("Strength of vowel articulation.")]
+        [Range(0, 1)] [SerializeField] private float mouthOpening = 0.94f;
+
+        private static readonly int ExpressionId = Shader.PropertyToID("_Expression");
+        private static readonly int MouthId = Shader.PropertyToID("_Mouth");
+        private Material _face;
+        private Vector4 _expression = new Vector4(0.8f, 0, 0, 0);
+        private Vector4 _mouth;
+        private Vector4 _articulation;
         private AssistantMood _currentMood = AssistantMood.Neutral;
         private StoryManager _storyManager;
         
@@ -136,6 +150,12 @@ namespace UI
             }
         
             _animator = GetComponent<Animator>();
+            if (portrait && portrait.sprite && portrait.material.HasProperty(ExpressionId))
+            {
+                _face = new Material(portrait.material);
+                _face.SetVector("_SpriteRect", UnityEngine.Sprites.DataUtility.GetOuterUV(portrait.sprite));
+                portrait.material = _face;
+            }
             _parentCanvas = GetComponentInParent<Canvas>();
             _mainCamera = Camera.main;
         
@@ -288,7 +308,7 @@ namespace UI
             {
                 string key = $"assistant_story_{category}";
                 string text = _localizationManager.GetString(key, args);
-                Speak(text, true); // forceStoryMode = true
+                BeginSpeech(text, MoodFor(category), CommentPriority.Normal, true);
             }
         }
 
@@ -359,7 +379,6 @@ namespace UI
                 var bottomEdge = bottomRightOffset.y;
             
                 var leftEdge = rightEdge - movementAreaSize.x;
-                var topEdge = bottomEdge - movementAreaSize.y;
 
                 // Гарантируем, что область движения имеет минимальный размер
                 var boundsWidth = Mathf.Max(movementAreaSize.x, _assistantSize.x);
@@ -367,7 +386,7 @@ namespace UI
 
                 _movementBounds = new Rect(
                     leftEdge,
-                    topEdge,
+                    bottomEdge,
                     boundsWidth,
                     boundsHeight
                 );
@@ -541,13 +560,13 @@ namespace UI
             // Сохраняем смещение от позиции по умолчанию
             _currentPixelOffset = newPosition - _defaultPosition;
 
-            assistantPanel.transform.localScale = totalMovement.x switch
+            // The bubble is a sibling. Only the character should face the movement direction.
+            if (assistantVisual && Mathf.Abs(totalMovement.x) > 0.1f)
             {
-                // Поворот спрайта
-                > 0.1f => Vector3.one,
-                < -0.1f => new Vector3(-1, 1, 1),
-                _ => assistantPanel.transform.localScale
-            };
+                var scale = assistantVisual.localScale;
+                scale.x = Mathf.Sign(totalMovement.x) * Mathf.Abs(scale.x);
+                assistantVisual.localScale = scale;
+            }
 
             _animator.SetBool(IsMoving, totalMovement.magnitude > 10f);
         }
@@ -654,7 +673,6 @@ namespace UI
 
             if (!(Random.value < quickMoveCommentChance)) return;
             if (!(acceleration.magnitude > playerAccelThreshold * 2f)) return;
-            TriggerMoodChange(AssistantMood.Excited, 2f);
             SpeakLocalized("QuickMovement");
         }
 
@@ -687,22 +705,50 @@ namespace UI
             _animator.SetInteger(Mood, (int)newMood);
         }
 
-        private void TriggerMoodChange(AssistantMood newMood, float duration = 0f)
+        private static AssistantMood MoodFor(string category) => category switch
         {
-            SetMood(newMood);
-        
-            if (duration > 0)
-            {
-                StartCoroutine(RevertMoodAfterDelay(duration));
-            }
-        }
-    
-        private IEnumerator RevertMoodAfterDelay(float delay)
+            "Combat" or "NpcIgnored" or "movement_reminder" => AssistantMood.Angry,
+            "LowHealth" or "QuickStop" or "intro" or "npc_approaching" or "npc_approach" => AssistantMood.Worried,
+            "CameraQuickTurn" => AssistantMood.Sarcastic,
+            "Technology" or "NewArea" or "QuickMovement" or "CrystalCollection" or "village_comment" => AssistantMood.Excited,
+            "Construction" or "MetalCollection" or "StoneCollection" or "WoodCollection" or
+                "movement_success_with_npc" or "npc_comment" or "npc_introduction_complete" => AssistantMood.Happy,
+            _ => AssistantMood.Neutral
+        };
+
+        // Smile curvature, brow slope, cheek colour and one-sided brow lift.
+        private static Vector4 ExpressionFor(AssistantMood mood) => mood switch
         {
-            yield return new WaitForSeconds(delay);
-            SetMood(AssistantMood.Neutral);
+            AssistantMood.Happy => new Vector4(1.25f, 0, 1, 0),
+            AssistantMood.Excited => new Vector4(1.1f, -0.22f, 0.65f, 0),
+            AssistantMood.Worried => new Vector4(-0.75f, -0.55f, 0, 0),
+            AssistantMood.Angry => new Vector4(-1, 0.68f, 0.35f, 0),
+            AssistantMood.Sarcastic => new Vector4(0.35f, 0.14f, 0, 0.048f),
+            _ => new Vector4(0.8f, 0, 0, 0)
+        };
+
+        private void LateUpdate()
+        {
+            if (!_face) return;
+            Vector4 target = ExpressionFor(_currentMood);
+            if (_mouth == _articulation && _expression == target) return;
+            float blend = 1 - Mathf.Exp(-faceResponse * Time.deltaTime);
+            _mouth = Vector4.Lerp(_mouth, _articulation, blend);
+            _expression = Vector4.Lerp(_expression, target, blend * 0.6f);
+            _face.SetVector(MouthId, _mouth);
+            _face.SetVector(ExpressionId, _expression);
         }
-    
+
+        private Vector4 Articulate(char c)
+        {
+            c = char.ToLowerInvariant(c);
+            if (!char.IsLetterOrDigit(c) || "мбпmbp".IndexOf(c) >= 0) return Vector4.zero;
+            if ("оуёюou".IndexOf(c) >= 0) return new Vector4(mouthOpening * 0.9f, 1, 0, 0);
+            if ("аяэae".IndexOf(c) >= 0) return new Vector4(mouthOpening, 0, 0, 0);
+            if ("иеыiy".IndexOf(c) >= 0) return new Vector4(mouthOpening * 0.55f, 0, 0, 0);
+            return new Vector4(mouthOpening * 0.19f, 0.3f, 0, 0);
+        }
+
         private IEnumerator RandomCommentsRoutine()
         {
             while (true)
@@ -718,86 +764,65 @@ namespace UI
         
         private void SpeakLocalized(string category, CommentPriority priority = CommentPriority.Normal)
         {
-            var text = GetUniqueLocalizedComment(category);
-            
-            if (priority == CommentPriority.Normal)
-            {
-                Speak(text);
-            }
-            else
-            {
-                SpeakWithPriority(text, priority);
-            }
+            BeginSpeech(GetUniqueLocalizedComment(category), MoodFor(category), priority, false);
         }
 
         public void Speak(string text, bool forceStoryMode = false)
         {
-            if (_storyManager != null && _storyManager.IsInStoryMode() && !forceStoryMode)
-            {
-                // В режиме сюжета говорим только сюжетные реплики
-                return;
-            }
-    
-            if (_isSpeaking) return;
-    
-            if (_currentSpeechCoroutine != null)
-                StopCoroutine(_currentSpeechCoroutine);
-    
-            _currentSpeechCoroutine = StartCoroutine(SpeechRoutine(text));
+            BeginSpeech(text, AssistantMood.Neutral, CommentPriority.Normal, forceStoryMode);
         }
 
-        private void SpeakWithPriority(string text, CommentPriority priority = CommentPriority.Normal)
+        private void BeginSpeech(string text, AssistantMood mood, CommentPriority priority, bool story)
         {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            if (!story && priority == CommentPriority.Normal && _storyManager && _storyManager.IsInStoryMode()) return;
             if (_isSpeaking)
             {
-                if (priority <= CommentPriority.Normal) return;
+                if (priority <= CommentPriority.Normal && !story) return;
                 StopSpeaking();
             }
-        
-            StartCoroutine(PrioritySpeechRoutine(text, priority));
+
+            SetMood(priority == CommentPriority.Critical ? AssistantMood.Worried : mood);
+            bool critical = priority == CommentPriority.Critical;
+            _currentSpeechCoroutine = StartCoroutine(SpeechRoutine(text,
+                critical ? 5f : showDuration, critical ? 0.02f : typeSpeed));
         }
-    
-        private IEnumerator PrioritySpeechRoutine(string text, CommentPriority priority)
+
+        private IEnumerator SpeechRoutine(string text, float duration, float speed)
         {
-            var duration = priority == CommentPriority.Critical ? 5f : showDuration;
-            var speed = priority == CommentPriority.Critical ? 0.02f : typeSpeed;
-        
-            if (priority == CommentPriority.Critical)
-            {
-                TriggerMoodChange(AssistantMood.Worried, duration);
-            }
-        
-            yield return StartCoroutine(SpeechRoutine(text, duration, speed));
-        }
-    
-        private IEnumerator SpeechRoutine(string text, float duration = 0f, float speed = 0f)
-        {
-            if (duration == 0) duration = showDuration;
-            if (speed == 0) speed = typeSpeed;
-        
             _isSpeaking = true;
             _shouldMove = false;
         
             _animator.SetBool(IsMoving, false);
             _animator.SetBool(IsSpeaking, true);
         
-            yield return StartCoroutine(FadeSpeechBubble(0f, 1f, fadeDuration));
-        
-            speechText.text = "";
-            foreach (var c in text)
+            // Lay out the entire localized line before revealing it, so words never jump rows.
+            speechText.maxVisibleCharacters = 0;
+            speechText.text = text;
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)speechBubble.transform);
+            speechText.ForceMeshUpdate();
+            int count = speechText.textInfo.characterCount;
+            yield return FadeSpeechBubble(0f, 1f, fadeDuration);
+
+            var delay = new WaitForSeconds(speed);
+            for (int i = 1; i <= count; i++)
             {
-                speechText.text += c;
-                yield return new WaitForSeconds(speed);
+                _articulation = Articulate(speechText.textInfo.characterInfo[i - 1].character);
+                speechText.maxVisibleCharacters = i;
+                yield return delay;
             }
         
+            _articulation = Vector4.zero;
             yield return new WaitForSeconds(duration);
-        
-            yield return StartCoroutine(FadeSpeechBubble(1f, 0f, fadeDuration));
+
+            yield return FadeSpeechBubble(1f, 0f, fadeDuration);
         
             _animator.SetBool(IsSpeaking, false);
             _isSpeaking = false;
             _shouldMove = true;
         
+            _currentSpeechCoroutine = null;
+            SetMood(AssistantMood.Neutral);
             OnAssistantSpeak?.Invoke(text);
         }
     
@@ -884,6 +909,10 @@ namespace UI
         {
             if (_currentSpeechCoroutine == null) return;
             StopCoroutine(_currentSpeechCoroutine);
+            _currentSpeechCoroutine = null;
+            speechBubble.alpha = 0;
+            _articulation = Vector4.zero;
+            SetMood(AssistantMood.Neutral);
             _isSpeaking = false;
             _shouldMove = true;
             _animator.SetBool(IsSpeaking, false);
@@ -912,6 +941,7 @@ namespace UI
         
         private void OnDestroy()
         {
+            if (_face) Destroy(_face);
             if (_localizationManager != null)
             {
                 _localizationManager.OnLanguageChanged -= OnLanguageChanged;

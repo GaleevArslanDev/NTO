@@ -496,7 +496,7 @@ namespace Gameplay.Systems
                         // AI Assistant может добавлять реплики
                         if (_aiAssistant != null && Random.value < 0.3f)
                         {
-                            _aiAssistant.SpeakStoryLine("npc_comment");
+                            _aiAssistant.SpeakStoryLine("npc_comment", npcName);
                         }
                         
                         yield return new WaitForSeconds(messageDuration);

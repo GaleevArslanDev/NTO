@@ -162,7 +162,7 @@
 	<string name="PauseMenuPanel_exitmainMenu">Exit to menu</string>
 	<string name="PauseMenuPanel_exit">Exit game</string>
 
-	<string name="assistant_story_intro">Hey, get up! No time to explain. We're getting out of here before this whole place comes down. See that device on your right hand? That's the MTB — a multi-tool. It mines resources, shoots back, and translates alien speech.WASD - movement CTRL - crouch SPACE - jump E - dialogue with NPC F - upgrade</string>
+	<string name="assistant_story_intro">Hey, get up! No time to explain. We're getting out of here before this whole place comes down. See that device on your right hand? That's the MTB, a multi-tool. It mines resources, shoots back, and translates alien speech. Use WASD to move, Ctrl to crouch, Space to jump, E to talk and F to upgrade.</string>
 
 	
 
@@ -548,6 +548,10 @@
 	<string name="settings_anti-aliasing_8x">8x</string>
 	<string name="CrystalBlue">Gold</string>
 	<string name="CrystalRed">Crystal</string>
+	<string name="assistant_story_npc_approaching">Someone's heading our way. I think they spotted us.</string>
+	<string name="assistant_story_movement_tutorial_with_npc">They're here. Try moving with WASD and jumping with Space. Press Ctrl to crouch.</string>
+	<string name="assistant_story_movement_success_with_npc">Nice! Now we can keep up with them.</string>
+	<string name="assistant_story_npc_introduction_complete">Now we know who they are. Let's see where they take us.</string>
 	<string name="assistant_story_movement_tutorial">Use WASD to move, Space to jump and Ctrl to crouch.</string>
 	<string name="assistant_story_movement_success">You're getting the hang of it!</string>
 	<string name="assistant_story_movement_reminder">Try walking forward and jumping.</string>

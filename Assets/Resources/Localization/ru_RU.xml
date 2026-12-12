@@ -34,8 +34,12 @@ E или Esc — закрыть</string>
 	<string name="npc_mayor">Зол</string>
 	<string name="npc_questgiver">Лип</string>
 
-	<string name="assistant_story_intro">Эй, вставай! Нет времени объяснять. Валим отсюда, пока здесь всё не обвалилось. Видишь инструмент в твоей правой руке? Это МТБ — мультитул. Он добывает ресурсы, отстреливается и переводит речь инопланетян.</string>
+	<string name="assistant_story_intro">Эй, вставай! Нет времени объяснять. Валим отсюда, пока здесь всё не обвалилось. Видишь инструмент в твоей правой руке? Это МТБ, мультитул. Он добывает ресурсы, отстреливается и переводит речь инопланетян.</string>
 
+	<string name="assistant_story_npc_approaching">К нам кто-то идёт. Похоже, нас заметили.</string>
+	<string name="assistant_story_movement_tutorial_with_npc">Они уже рядом. Попробуй пройтись на WASD и прыгнуть на пробел. Чтобы пригнуться, нажми Ctrl.</string>
+	<string name="assistant_story_movement_success_with_npc">Отлично! Теперь сможем за ними поспеть.</string>
+	<string name="assistant_story_npc_introduction_complete">Ну вот и познакомились. Посмотрим, куда они нас приведут.</string>
 	<string name="assistant_story_movement_tutorial">Для начала подвигайся: WASD для ходьбы, Пробел для прыжка, Ctrl для приседания.</string>
 
 	<string name="assistant_story_movement_success">Отлично, двигаешься уже увереннее.</string>

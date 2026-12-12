@@ -127,7 +127,8 @@
         Happy, 
         Excited, 
         Worried, 
-        Sarcastic
+        Sarcastic,
+        Angry
     }
     
     public enum NpcType
