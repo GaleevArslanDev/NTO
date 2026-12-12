@@ -270,7 +270,7 @@ namespace Gameplay.Buildings
         // Новый метод для получения сохраненных данных
         public FarmManagerSaveData GetSaveData()
         {
-            var saveData = new FarmManagerSaveData();
+            var saveData = new FarmManagerSaveData { hasSnapshot = true };
             
             foreach (var plot in _farmPlots)
             {
@@ -284,7 +284,7 @@ namespace Gameplay.Buildings
                     accumulatedAmount = plot.Value.accumulatedAmount
                 };
                 
-                saveData.farmPlots[plot.Key] = plotData;
+                saveData.farmPlots.Add(plotData);
             }
             
             return saveData;
@@ -293,40 +293,35 @@ namespace Gameplay.Buildings
         // Новый метод для применения сохраненных данных
         public void ApplySaveData(FarmManagerSaveData saveData)
         {
-            if (saveData == null) return;
-            
-            _farmPlots.Clear();
-            
-            foreach (var plotData in saveData.farmPlots)
+            // Older saves only stored plots in buildingData, already applied by SaveManager.
+            if (saveData == null || !saveData.hasSnapshot) return;
+
+            var restored = new Dictionary<string, FarmPlot>();
+            foreach (var data in saveData.farmPlots)
             {
-                var plot = new FarmPlot(
-                    plotData.Value.plotId,
-                    plotData.Value.resourceType,
-                    plotData.Value.productionRate
-                )
+                restored.Add(data.plotId, new FarmPlot(data.plotId, data.resourceType, data.productionRate)
                 {
-                    isActive = plotData.Value.isActive,
-                    timer = plotData.Value.timer,
-                    accumulatedAmount = plotData.Value.accumulatedAmount
-                };
-                
-                _farmPlots[plotData.Key] = plot;
-                
-                if (plot.isActive)
-                {
-                    UpdatePlotVisual(plot);
-                }
+                    isActive = data.isActive,
+                    timer = data.timer,
+                    accumulatedAmount = data.accumulatedAmount
+                });
             }
+
+            foreach (var visual in _farmPlotVisuals.Values)
+                if (visual != null) visual.SetVisible(false);
+
+            _farmPlots = restored;
+            foreach (var plot in _farmPlots.Values) UpdatePlotVisual(plot);
         }
     }
-    
-    // Классы для сохранения данных
+
     [System.Serializable]
     public class FarmManagerSaveData
     {
-        public Dictionary<string, FarmPlotSaveData> farmPlots = new Dictionary<string, FarmPlotSaveData>();
+        public bool hasSnapshot;
+        public List<FarmPlotSaveData> farmPlots = new List<FarmPlotSaveData>();
     }
-    
+
     [System.Serializable]
     public class FarmPlotSaveData
     {

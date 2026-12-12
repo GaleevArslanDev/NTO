@@ -99,7 +99,7 @@ namespace Gameplay.Items
             if (clip != null)
             {
                 float volume = data.soundData?.breakingVolume ?? 1f;
-                _audioSource.PlayOneShot(clip, volume);
+                _audioSource.PlayOneShot(clip, volume * Gameplay.Systems.SoundManager.EffectsLevel);
             }
         }
     

@@ -41,7 +41,6 @@ namespace Gameplay.Items
         [Header("Vacuum Sound")]
         [SerializeField] private AudioClip vacuumSound;
         [SerializeField] private float vacuumVolume = 0.7f;
-        [SerializeField] private bool loopVacuumSound = true;
         
         private bool _isVacuuming;
         private CollectableItem _currentTargetItem;

@@ -355,7 +355,7 @@ namespace Gameplay.Characters.Enemies
     
             if (attackSound != null && AudioSource != null)
             {
-                AudioSource.PlayOneShot(attackSound);
+                AudioSource.PlayOneShot(attackSound, Gameplay.Systems.SoundManager.EffectsLevel);
             }
         
             var distanceToPlayer = Vector3.Distance(transform.position, Player.position);
@@ -400,7 +400,7 @@ namespace Gameplay.Characters.Enemies
         
             if (damageSound != null && AudioSource != null)
             {
-                AudioSource.PlayOneShot(damageSound);
+                AudioSource.PlayOneShot(damageSound, Gameplay.Systems.SoundManager.EffectsLevel);
             }
         }
     
@@ -421,7 +421,7 @@ namespace Gameplay.Characters.Enemies
         
             if (deathSound != null && AudioSource != null)
             {
-                AudioSource.PlayClipAtPoint(deathSound, transform.position);
+                AudioSource.PlayClipAtPoint(deathSound, transform.position, Gameplay.Systems.SoundManager.EffectsLevel);
             }
         
             if (EnemySpawnManager.Instance != null)

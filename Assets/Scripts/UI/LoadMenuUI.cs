@@ -115,15 +115,8 @@ namespace UI
             
             if (SaveManager.Instance.SaveExists(saveName))
             {
-                // Закрываем меню паузы
-                if (_pauseMenu != null)
-                {
-                    _pauseMenu.ResumeGame();
-                }
-                
-                // Загружаем сохранение
-                SaveManager.Instance.LoadGame(saveName);
-                
+                if (!SaveManager.Instance.LoadGame(saveName)) return;
+                if (_pauseMenu != null) _pauseMenu.ResumeGame();
                 Debug.Log($"Загружено сохранение: {saveName}");
             }
             else

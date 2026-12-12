@@ -19,7 +19,6 @@ namespace Gameplay.Characters.NPC
         private bool getsOffendedWhenIgnored = true;
 
         [SerializeField] private int relationshipPenalty = -5;
-        [SerializeField] private float playerSpeedThreshold = 2f;
 
         [Header("Visual & Audio")] [SerializeField]
         private GameObject callIcon;
@@ -283,7 +282,7 @@ namespace Gameplay.Characters.NPC
         {
             if (callSound != null && _audioSource != null)
             {
-                _audioSource.PlayOneShot(callSound);
+                _audioSource.PlayOneShot(callSound, Gameplay.Systems.SoundManager.EffectsLevel);
             }
         }
 

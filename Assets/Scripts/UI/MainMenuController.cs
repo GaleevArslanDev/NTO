@@ -12,6 +12,7 @@ namespace UI
         [SerializeField] private string gameSceneName = "GameScene";
         
         [Header("UI References")]
+        [SerializeField] private GameObject menuContent;
         [SerializeField] private Button newGameButton;
         [SerializeField] private Button loadGameButton;
         [SerializeField] private Button settingsButton;
@@ -21,12 +22,25 @@ namespace UI
         [Header("Save Selection")]
         [SerializeField] private GameObject saveSelectionPanel;
         [SerializeField] private Transform savesContainer;
+        [SerializeField] private ScrollRect saveScroll;
+        [SerializeField] private TMP_Text saveCount;
+        [SerializeField] private Button backButton;
         [SerializeField] private GameObject saveEntryPrefab;
         [SerializeField] private Button closeSaveSelectionButton;
         
         [Header("Settings")]
         [SerializeField] private GameObject settingsPanel;
         
+        [SerializeField] private AudioClip menuMusic;
+
+        private SettingsUI _settings;
+
+        private void OnDestroy()
+        {
+            if (_settings != null) _settings.Closed -= RestoreMenu;
+            if (menuMusic != null && GameSettings.Instance != null) GameSettings.Instance.StopMusic();
+        }
+
         private void Start()
         {
             // Настройка кнопок
@@ -35,13 +49,17 @@ namespace UI
             settingsButton.onClick.AddListener(ShowSettings);
             exitButton.onClick.AddListener(ExitGame);
             closeSaveSelectionButton.onClick.AddListener(HideSaveSelection);
+            backButton.onClick.AddListener(HideSaveSelection);
+            _settings = settingsPanel.GetComponent<SettingsUI>();
+            _settings.Closed += RestoreMenu;
             
             // Инициализация
             saveSelectionPanel.SetActive(false);
             
             // Создаем SaveManager если его нет
             EnsureSaveManagerExists();
-            //LocalizationManager.LocalizationManager.Instance.Initialize();
+            if (SoundManager.Instance != null) SoundManager.Instance.StopMusic();
+            if (menuMusic != null && GameSettings.Instance != null) GameSettings.Instance.PlayMusic(menuMusic);
         }
         
         private void EnsureSaveManagerExists()
@@ -63,53 +81,43 @@ namespace UI
             SceneManager.LoadScene(gameSceneName);
         }
         
+        private void Update()
+        {
+            if (saveSelectionPanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+                HideSaveSelection();
+        }
+
+        private void RestoreMenu() => menuContent.SetActive(true);
+
         private void ShowSaveSelection()
         {
+            menuContent.SetActive(false);
             saveSelectionPanel.SetActive(true);
-            RefreshSaveList();
+
+            var saves = SaveManager.Instance.GetSaveGames();
+            noSavesText.SetActive(saves.Count == 0);
+            saveCount.text = LocalizationManager.LocalizationManager.Instance
+                .GetString("saves-panel_count", saves.Count.ToString());
+
+            foreach (var save in saves)
+            {
+                var row = Instantiate(saveEntryPrefab, savesContainer);
+                row.GetComponent<MainMenuSaveEntryUI>().Initialize(save, () => SelectSaveForLoad(save.saveName));
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)savesContainer);
+            saveScroll.StopMovement();
+            saveScroll.verticalNormalizedPosition = 1f;
         }
-        
+
         private void HideSaveSelection()
         {
             saveSelectionPanel.SetActive(false);
-        }
-        
-        private void RefreshSaveList()
-        {
-            // Очищаем контейнер
             foreach (Transform child in savesContainer)
-            {
                 Destroy(child.gameObject);
-            }
-            
-            // Получаем список сохранений
-            var saves = SaveManager.Instance.GetSaveGames();
-            
-            if (saves.Count == 0)
-            {
-                if (noSavesText != null)
-                {
-                    noSavesText.SetActive(true);
-                }
-            }
-            else
-            {
-                if (noSavesText != null) noSavesText.SetActive(false);
-            }
-            
-            // Создаем элементы списка
-            foreach (var saveInfo in saves)
-            {
-                var entryObj = Instantiate(saveEntryPrefab, savesContainer);
-                var entry = entryObj.GetComponent<MainMenuSaveEntryUI>();
-                if (entry != null)
-                {
-                    // Используем адаптированную версию для главного меню
-                    entry.Initialize(saveInfo, () => SelectSaveForLoad(saveInfo.saveName));
-                }
-            }
+            RestoreMenu();
         }
-        
+
         private void SelectSaveForLoad(string saveName)
         {
             // Сохраняем имя сохранения для загрузки
@@ -124,32 +132,12 @@ namespace UI
             Debug.Log($"Save selected for load: {saveName}");
         }
         
-        private string GetDisplayName(string saveName)
-        {
-            if (saveName == "autosave") return LocalizationManager.LocalizationManager.Instance.GetString("save_autosave");
-            if (saveName == "quicksave") return LocalizationManager.LocalizationManager.Instance.GetString("save_quicksave");
-            if (saveName.StartsWith("manual_"))
-            {
-                return saveName.Replace("manual_", LocalizationManager.LocalizationManager.Instance.GetString("save_manual"));
-            }
-            return saveName;
-        }
-        
         private void ShowSettings()
         {
-            if (settingsPanel != null)
-            {
-                settingsPanel.SetActive(true);
-        
-                // Инициализируем SettingsUI если он есть в панели
-                var settingsUI = settingsPanel.GetComponent<SettingsUI>();
-                if (settingsUI != null)
-                {
-                    settingsUI.ShowSettings();
-                }
-            }
+            menuContent.SetActive(false);
+            _settings.ShowSettings();
         }
-        
+
         private void ExitGame()
         {
             Application.Quit();

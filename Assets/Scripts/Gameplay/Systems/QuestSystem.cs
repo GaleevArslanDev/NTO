@@ -92,6 +92,11 @@ namespace Gameplay.Systems
             {
                 if (!string.IsNullOrEmpty(descriptionLocalizationKey) && LocalizationManager.LocalizationManager.Instance != null)
                 {
+                    if (args.Length == 0)
+                    {
+                        if (type == QuestType.KillEnemies) args = new object[] { requiredKills };
+                        else if (requirements.Count > 0) args = new object[] { requirements[0].amount };
+                    }
                     return LocalizationManager.LocalizationManager.Instance.GetString(descriptionLocalizationKey, args);
                 }
                 return "Localization failed";
@@ -146,13 +151,16 @@ namespace Gameplay.Systems
         {
             // Очищаем существующие квесты
             _availableQuests.Clear();
+            bool CanOffer(string id) => !_activeQuests.Any(q => q.questId == id)
+                && !_completedQuests.Any(q => q.questId == id);
 
-            // Создаем базовые квесты только если их нет
-            if (_availableQuests.All(q => q.questId != "gather_wood_1"))
+            if (CanOffer("gather_wood_1"))
             {
                 _availableQuests.Add(new Quest
                 {
                     questId = "gather_wood_1",
+                    titleLocalizationKey = "quest_gather_wood_title",
+                    descriptionLocalizationKey = "quest_gather_wood_desc",
                     type = QuestType.GatherResources,
                     requirements = new List<ResourceCost> { new ResourceCost { type = ItemType.Wood, amount = 20 } },
                     rewards = new List<ResourceCost> { new ResourceCost { type = ItemType.Metal, amount = 5 } },
@@ -161,13 +169,15 @@ namespace Gameplay.Systems
                 });
             }
 
-            if (_availableQuests.All(q => q.questId != "kill_beetles_1"))
+            if (CanOffer("kill_beetles_1"))
             {
                 _availableQuests.Add(new Quest
                 {
                     questId = "kill_beetles_1",
+                    titleLocalizationKey = "quest_kill_beetles_title",
+                    descriptionLocalizationKey = "quest_kill_beetles_desc",
                     type = QuestType.KillEnemies,
-                    enemyType = "Beetle",
+                    enemyType = nameof(Gameplay.Characters.Enemies.BeetleEnemy),
                     requiredKills = 3,
                     currentKills = 0,
                     rewards = new List<ResourceCost>
@@ -198,15 +208,15 @@ namespace Gameplay.Systems
             var quest = _activeQuests.Find(q => q.questId == questId);
             if (quest == null || !IsQuestComplete(quest)) return;
             quest.isCompleted = true;
+            quest.isActive = false;
 
-            // Выдача наград
+            // Inventory changes can trigger a save or a UI callback.
+            _activeQuests.Remove(quest);
+            _completedQuests.Add(quest);
             foreach (var reward in quest.rewards)
             {
                 Inventory.Instance.AddItem(reward.type, reward.amount);
             }
-
-            _activeQuests.Remove(quest);
-            _completedQuests.Add(quest);
 
             OnQuestCompleted?.Invoke(quest);
             OnQuestsUpdated?.Invoke();
@@ -244,8 +254,9 @@ namespace Gameplay.Systems
 
         public void ReportEnemyKill(string enemyType)
         {
+            if (enemyType == "Beetle") enemyType = nameof(Gameplay.Characters.Enemies.BeetleEnemy);
             foreach (var quest in _activeQuests.Where(quest =>
-                         quest.type == QuestType.KillEnemies && quest.enemyType == enemyType))
+                         quest.type == QuestType.KillEnemies && quest.enemyType == enemyType).ToArray())
             {
                 quest.currentKills++;
                 OnQuestsUpdated?.Invoke();
@@ -276,74 +287,13 @@ namespace Gameplay.Systems
         }
 
         public void ApplySaveData(QuestSaveData saveData)
-{
-    if (saveData == null) return;
-
-    try
-    {
-        // Очищаем текущие состояния квестов
-        _activeQuests.Clear();
-        _completedQuests.Clear();
-        _availableQuests.Clear();
-
-        // Генерируем базовые квесты
-        GenerateInitialQuests();
-
-        // Восстанавливаем завершенные квесты
-        foreach (var questId in saveData.completedQuests)
         {
-            var quest = FindQuestById(questId);
-            if (quest != null)
-            {
-                quest.isCompleted = true;
-                quest.isActive = false;
-                _completedQuests.Add(quest);
-            }
+            if (saveData == null) return;
+            _activeQuests.Clear();
+            _completedQuests.Clear();
+            GenerateInitialQuests();
+            MigrateFromOldSave(saveData.activeQuests, saveData.completedQuests, saveData.questProgress);
         }
-
-        // Восстанавливаем активные квесты
-        foreach (var questId in saveData.activeQuests)
-        {
-            var quest = FindQuestById(questId);
-            if (quest != null)
-            {
-                quest.isActive = true;
-                quest.isCompleted = false;
-
-                // Восстанавливаем прогресс квеста
-                if (saveData.questProgress != null && 
-                    saveData.questProgress.TryGetValue(questId, out var progressData))
-                {
-                    quest.currentKills = progressData.currentKills;
-
-                    // Восстанавливаем прогресс сбора ресурсов
-                    if (progressData.gatheredResources != null)
-                    {
-                        quest.currentResources = progressData.gatheredResources.ToDictionary();
-                    }
-                }
-
-                _activeQuests.Add(quest);
-                
-                // Удаляем из доступных если он там есть
-                _availableQuests.RemoveAll(q => q.questId == questId);
-            }
-        }
-
-        // Обновляем UI
-        OnQuestsUpdated?.Invoke();
-
-        Debug.Log($"Quests loaded: {_activeQuests.Count} active, {_completedQuests.Count} completed, {_availableQuests.Count} available");
-    }
-    catch (Exception e)
-    {
-        Debug.LogError($"Error applying quest save data: {e.Message}");
-        // В случае ошибки генерируем начальные квесты
-        ResetQuests();
-    }
-}
-
-// Вспомогательные методы для ApplySaveData
 
         private Quest FindQuestById(string questId)
         {
@@ -441,42 +391,35 @@ namespace Gameplay.Systems
             OnQuestsUpdated?.Invoke();
         }
 
-        public void MigrateFromOldSave(List<string> oldActiveQuests, List<string> oldCompletedQuests)
+        public void MigrateFromOldSave(List<string> oldActiveQuests, List<string> oldCompletedQuests,
+            StringQuestProgressDictionary progress = null)
         {
-            if (oldActiveQuests != null)
+            foreach (var id in (oldCompletedQuests ?? new List<string>()).Distinct())
             {
-                foreach (var questId in oldActiveQuests)
-                {
-                    if (!_activeQuests.Any(q => q.questId == questId))
-                    {
-                        var quest = FindQuestById(questId);
-                        if (quest != null)
-                        {
-                            quest.isActive = true;
-                            _activeQuests.Add(quest);
-                            _availableQuests.RemoveAll(q => q.questId == questId);
-                        }
-                    }
-                }
+                if (_completedQuests.Any(q => q.questId == id)) continue;
+                var quest = FindQuestById(id);
+                quest.isCompleted = true;
+                quest.isActive = false;
+                _completedQuests.Add(quest);
+                _activeQuests.RemoveAll(q => q.questId == id);
+                _availableQuests.RemoveAll(q => q.questId == id);
             }
 
-            if (oldCompletedQuests != null)
+            foreach (var id in (oldActiveQuests ?? new List<string>()).Distinct())
             {
-                foreach (var questId in oldCompletedQuests)
+                if (_completedQuests.Any(q => q.questId == id) || _activeQuests.Any(q => q.questId == id))
+                    continue;
+
+                var quest = FindQuestById(id);
+                quest.isActive = true;
+                if (progress != null && progress.TryGetValue(id, out var data) && data != null)
                 {
-                    if (!_completedQuests.Any(q => q.questId == questId))
-                    {
-                        var quest = FindQuestById(questId);
-                        if (quest != null)
-                        {
-                            quest.isCompleted = true;
-                            quest.isActive = false;
-                            _completedQuests.Add(quest);
-                            _activeQuests.RemoveAll(q => q.questId == questId);
-                            _availableQuests.RemoveAll(q => q.questId == questId);
-                        }
-                    }
+                    quest.currentKills = data.currentKills;
+                    if (data.gatheredResources != null)
+                        quest.currentResources = data.gatheredResources.ToDictionary();
                 }
+                _activeQuests.Add(quest);
+                _availableQuests.RemoveAll(q => q.questId == id);
             }
 
             OnQuestsUpdated?.Invoke();
@@ -511,61 +454,7 @@ namespace Gameplay.Systems
             return saveData;
         }
 
-        public void ApplyQuestSaveData(QuestSaveData saveData)
-        {
-            if (saveData == null) return;
-
-            // Очищаем текущее состояние
-            _activeQuests.Clear();
-            _completedQuests.Clear();
-            _availableQuests.Clear();
-
-            // Восстанавливаем завершенные квесты
-            foreach (var questId in saveData.completedQuests)
-            {
-                var quest = FindQuestById(questId);
-                if (quest != null)
-                {
-                    quest.isCompleted = true;
-                    _completedQuests.Add(quest);
-                }
-            }
-
-            // Восстанавливаем активные квесты
-            foreach (var questId in saveData.activeQuests)
-            {
-                var quest = FindQuestById(questId);
-                if (quest != null)
-                {
-                    quest.isActive = true;
-
-                    // Восстанавливаем прогресс
-                    if (saveData.questProgress != null &&
-                        saveData.questProgress.TryGetValue(questId, out var progress))
-                    {
-                        quest.currentKills = progress.currentKills;
-
-                        if (progress.gatheredResources != null)
-                        {
-                            quest.currentResources = progress.gatheredResources.ToDictionary();
-                        }
-                    }
-
-                    _activeQuests.Add(quest);
-                }
-            }
-
-            // Восстанавливаем доступные квесты
-            GenerateInitialQuests();
-            foreach (var quest in _availableQuests.ToList())
-            {
-                if (saveData.activeQuests.Contains(quest.questId) ||
-                    saveData.completedQuests.Contains(quest.questId))
-                {
-                    _availableQuests.Remove(quest);
-                }
-            }
-        }
+        public void ApplyQuestSaveData(QuestSaveData saveData) => ApplySaveData(saveData);
 
         public List<Quest> GetAvailableQuests() => new List<Quest>(_availableQuests);
         public List<Quest> GetActiveQuests() => new List<Quest>(_activeQuests);

@@ -24,10 +24,6 @@ namespace Gameplay.Characters.NPC
         [SerializeField] private string impatientTrigger = "Impatient"; // Новый триггер
         [SerializeField] private string lookAroundTrigger = "LookAround"; // Новый триггер
 
-        [Header("Animation Settings")]
-        [SerializeField] private float locomotionSmoothTime = 0.1f;
-        [SerializeField] private float minMoveSpeed = 0.1f;
-
         [Header("Waiting Animation Settings")]
         [SerializeField] private float minWaitingAnimationInterval = 8f;
         [SerializeField] private float maxWaitingAnimationInterval = 15f;
@@ -38,7 +34,6 @@ namespace Gameplay.Characters.NPC
         private ActivityType _currentActivity = ActivityType.Home;
         private bool _isInDialogue = false;
         private bool _isWaitingForResponse = false;
-        private float _currentSpeed = 0f;
 
         // Кэшированные хэши параметров
         private int _isMovingHash;

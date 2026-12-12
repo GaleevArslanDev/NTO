@@ -15,6 +15,7 @@ namespace Gameplay.Systems
         public event Action<float> OnSfxVolumeChanged;
 
         private SettingsSaveData _currentSettings;
+        private SettingsSaveData _defaults;
         private AudioSource _musicAudioSource;
         private AudioSource _sfxAudioSource;
 
@@ -25,12 +26,18 @@ namespace Gameplay.Systems
                 Instance = this;
                 DontDestroyOnLoad(gameObject);
                 InitializeAudioSources();
-                LoadSettings();
+                _defaults = GetDefaultSettings();
+                _currentSettings = GetDefaultSettings();
             }
             else
             {
                 Destroy(gameObject);
             }
+        }
+
+        private void Start()
+        {
+            if (Instance == this) LoadSettings();
         }
 
         private void InitializeAudioSources()
@@ -51,28 +58,60 @@ namespace Gameplay.Systems
 
         public void LoadSettings()
         {
-            if (SaveManager.Instance != null)
-            {
-                var loadedSettings = SaveManager.Instance.LoadSettings();
-                if (loadedSettings != null)
-                {
-                    _currentSettings = loadedSettings;
-                }
-                else
-                {
-                    _currentSettings = GetDefaultSettings();
-                }
-            }
-            else
-            {
-                _currentSettings = GetDefaultSettings();
-            }
-
+            _currentSettings = SaveManager.Instance != null ? SaveManager.Instance.LoadSettings() : null;
+            _currentSettings ??= GetDefaultSettings();
             ApplySettings();
+        }
+
+        public static int FindDisplayMode(Resolution[] modes, SettingsSaveData settings) =>
+            FindDisplayMode(modes, settings, Screen.currentResolution);
+
+        public static int FindDisplayMode(Resolution[] modes, SettingsSaveData settings, Resolution desktop)
+        {
+            double hz = settings.refreshDenominator == 0 ? desktop.refreshRateRatio.value
+                : (double)settings.refreshNumerator / settings.refreshDenominator;
+            int best = 0;
+            double score = double.PositiveInfinity;
+            for (int i = 0; i < modes.Length; i++)
+            {
+                var mode = modes[i];
+                bool requested = mode.width == settings.resolutionWidth && mode.height == settings.resolutionHeight;
+                bool native = mode.width == desktop.width && mode.height == desktop.height;
+                if (!requested && !native) continue;
+                double delta = Math.Abs(mode.refreshRateRatio.value - hz) + (requested ? 0 : 10000);
+                if (delta >= score) continue;
+                best = i;
+                score = delta;
+            }
+            return best;
+        }
+
+        private Resolution? _lastMode;
+        private bool _lastFullscreen;
+
+        private void ApplyDisplay()
+        {
+            var modes = Screen.resolutions;
+            var mode = modes.Length == 0 ? Screen.currentResolution : modes[FindDisplayMode(modes, _currentSettings)];
+            var rate = mode.refreshRateRatio;
+            _currentSettings.resolutionWidth = mode.width;
+            _currentSettings.resolutionHeight = mode.height;
+            _currentSettings.refreshNumerator = rate.numerator;
+            _currentSettings.refreshDenominator = rate.denominator;
+            if (_lastMode.HasValue && _lastMode.Value.Equals(mode) && _lastFullscreen == _currentSettings.fullscreen)
+                return;
+
+            _lastMode = mode;
+            _lastFullscreen = _currentSettings.fullscreen;
+            var fullscreen = Application.platform == RuntimePlatform.WindowsPlayer
+                ? FullScreenMode.ExclusiveFullScreen : FullScreenMode.FullScreenWindow;
+            Screen.SetResolution(mode.width, mode.height,
+                _lastFullscreen ? fullscreen : FullScreenMode.Windowed, _lastFullscreen ? rate : default);
         }
 
         public SettingsSaveData GetDefaultSettings()
         {
+            if (_defaults != null) return JsonUtility.FromJson<SettingsSaveData>(JsonUtility.ToJson(_defaults));
             return new SettingsSaveData
             {
                 language = GetSystemLanguage(),
@@ -103,9 +142,6 @@ namespace Gameplay.Systems
             {
                 SystemLanguage.Russian => "ru-RU",
                 SystemLanguage.English => "en-US",
-                SystemLanguage.Chinese => "zh-CN",
-                SystemLanguage.ChineseSimplified => "zh-CN",
-                SystemLanguage.ChineseTraditional => "zh-CN",
                 _ => "ru-RU"
             };
         }
@@ -123,17 +159,10 @@ namespace Gameplay.Systems
                 LocalizationManager.LocalizationManager.Instance.SetLanguage(_currentSettings.language);
             }
 
-            // Аудио
-            AudioListener.volume = _currentSettings.masterVolume;
-            if (_musicAudioSource != null)
-                _musicAudioSource.volume = _currentSettings.musicVolume;
-            if (_sfxAudioSource != null)
-                _sfxAudioSource.volume = _currentSettings.sfxVolume;
-
-            // Графика
-            Screen.SetResolution(_currentSettings.resolutionWidth, _currentSettings.resolutionHeight, 
-                _currentSettings.fullscreen);
-            
+            PreviewAudio(MasterVolume, MusicVolume, SfxVolume);
+            ApplyDisplay();
+            _currentSettings.qualityLevel = Mathf.Clamp(QualityLevel, 0, QualitySettings.names.Length - 1);
+            if (_currentSettings.antiAliasing == 6) _currentSettings.antiAliasing = 8;
             QualitySettings.SetQualityLevel(_currentSettings.qualityLevel);
             QualitySettings.vSyncCount = _currentSettings.vsyncEnabled ? 1 : 0;
             QualitySettings.globalTextureMipmapLimit = _currentSettings.textureQuality;
@@ -143,11 +172,23 @@ namespace Gameplay.Systems
             // Сохранения
             if (SaveManager.Instance != null)
             {
-                SaveManager.Instance.autoSaveInterval = _currentSettings.autoSaveInterval;
+                SaveManager.Instance.ApplySavePreferences(_currentSettings);
             }
 
             OnSettingsChanged?.Invoke(_currentSettings);
         }
+
+        public void PreviewAudio(float master, float music, float effects)
+        {
+            AudioListener.volume = master;
+            _musicAudioSource.volume = music;
+            _sfxAudioSource.volume = effects;
+            OnMasterVolumeChanged?.Invoke(master);
+            OnMusicVolumeChanged?.Invoke(music);
+            OnSfxVolumeChanged?.Invoke(effects);
+        }
+
+        public void StopMusic() => _musicAudioSource.Stop();
 
         public void SaveSettings()
         {
@@ -228,7 +269,7 @@ namespace Gameplay.Systems
                 if (_currentSettings.fullscreen != value)
                 {
                     _currentSettings.fullscreen = value;
-                    Screen.fullScreen = value;
+                    ApplyDisplay();
                     SaveSettings();
                 }
             }
@@ -243,7 +284,7 @@ namespace Gameplay.Systems
             {
                 _currentSettings.resolutionWidth = width;
                 _currentSettings.resolutionHeight = height;
-                Screen.SetResolution(width, height, _currentSettings.fullscreen);
+                ApplyDisplay();
                 SaveSettings();
             }
         }
@@ -284,6 +325,7 @@ namespace Gameplay.Systems
                 if (Math.Abs(_currentSettings.mouseSensitivity - value) > 0.01f)
                 {
                     _currentSettings.mouseSensitivity = Mathf.Clamp(value, 50f, 1000f);
+                    OnSettingsChanged?.Invoke(_currentSettings);
                     SaveSettings();
                 }
             }
@@ -317,7 +359,7 @@ namespace Gameplay.Systems
         {
             if (_sfxAudioSource != null)
             {
-                _sfxAudioSource.PlayOneShot(sfxClip, volumeScale * _currentSettings.sfxVolume);
+                _sfxAudioSource.PlayOneShot(sfxClip, volumeScale);
             }
         }
 

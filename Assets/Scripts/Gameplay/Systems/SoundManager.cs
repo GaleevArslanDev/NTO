@@ -27,7 +27,9 @@ namespace Gameplay.Systems
         private List<AudioSource> _activeSoundSources;
 
         [Header("Volume Settings")]
-        private float _masterVolume = 1f;
+        private readonly Dictionary<AudioSource, float> _gains = new();
+        private float _ambientGain = 1f;
+        public static float EffectsLevel => Instance != null ? Instance._sfxVolume : 1f;
         private float _musicVolume = 1f;
         private float _sfxVolume = 1f;
         private float _ambientVolume = 1f;
@@ -310,7 +312,7 @@ namespace Gameplay.Systems
 
             // Настраиваем
             audioSource.clip = clip;
-            audioSource.volume = volume * _sfxVolume * _masterVolume;
+            SetEffectGain(audioSource, volume);
             audioSource.pitch = pitch;
             audioSource.loop = loop;
             audioSource.Play();
@@ -346,7 +348,8 @@ namespace Gameplay.Systems
             var audioSource = GetAvailableAudioSource();
             if (audioSource != null)
             {
-                audioSource.PlayOneShot(clip, volume * _sfxVolume * _masterVolume);
+                SetEffectGain(audioSource, 1f);
+                audioSource.PlayOneShot(clip, volume);
                 StartCoroutine(ReturnToPoolAfterPlay(audioSource, clip.length));
             }
         }
@@ -382,7 +385,7 @@ namespace Gameplay.Systems
 
         private IEnumerator ReturnToPoolAfterPlay(AudioSource audioSource, float duration)
         {
-            yield return new WaitForSeconds(duration);
+            yield return new WaitForSecondsRealtime(duration);
 
             ReturnAudioSourceToPool(audioSource);
         }
@@ -392,6 +395,10 @@ namespace Gameplay.Systems
             if (audioSource == null) return;
 
             audioSource.Stop();
+            _gains.Remove(audioSource);
+            audioSource.pitch = 1f;
+            audioSource.loop = false;
+            audioSource.spatialBlend = 0f;
             audioSource.clip = null;
             
             _activeSoundSources.Remove(audioSource);
@@ -424,7 +431,8 @@ namespace Gameplay.Systems
             if (ambientSource == null || ambientClip == null) return;
 
             ambientSource.clip = ambientClip;
-            ambientSource.volume = volume * _ambientVolume * _masterVolume;
+            _ambientGain = volume;
+            ambientSource.volume = volume * _ambientVolume * _sfxVolume;
             ambientSource.Play();
         }
 
@@ -442,7 +450,7 @@ namespace Gameplay.Systems
             
             if (ambientSource != null)
             {
-                ambientSource.volume = _ambientVolume * _masterVolume;
+                ambientSource.volume = _ambientGain * _ambientVolume * _sfxVolume;
             }
         }
 
@@ -452,14 +460,14 @@ namespace Gameplay.Systems
 
         public void SetMasterVolume(float volume)
         {
-            _masterVolume = Mathf.Clamp01(volume);
-            UpdateAllVolumes();
-            
-            // Обновляем AudioMixer если он есть
-            if (audioMixer != null)
-            {
-                audioMixer.SetFloat("MasterVolume", LinearToDecibel(_masterVolume));
-            }
+            AudioListener.volume = Mathf.Clamp01(volume);
+        }
+
+        public void SetEffectGain(AudioSource source, float gain)
+        {
+            if (source == null) return;
+            _gains[source] = gain;
+            source.volume = gain * _sfxVolume;
         }
 
         public void SetMusicVolume(float volume)
@@ -467,61 +475,19 @@ namespace Gameplay.Systems
             _musicVolume = Mathf.Clamp01(volume);
             if (musicSource != null)
             {
-                musicSource.volume = _musicVolume * _masterVolume;
+                musicSource.volume = _musicVolume;
             }
         }
 
         public void SetSFXVolume(float volume)
         {
             _sfxVolume = Mathf.Clamp01(volume);
-            UpdateAllSoundEffectsVolume();
+            SetAmbientVolume(_ambientVolume);
+            foreach (var pair in _gains)
+                if (pair.Key != null) pair.Key.volume = pair.Value * _sfxVolume;
         }
 
-        public void SetAmbientVolumeDirect(float volume)
-        {
-            _ambientVolume = Mathf.Clamp01(volume);
-            if (ambientSource != null)
-            {
-                ambientSource.volume = _ambientVolume * _masterVolume;
-            }
-        }
-
-        private void UpdateAllVolumes()
-        {
-            // Обновляем музыку
-            if (musicSource != null)
-            {
-                musicSource.volume = _musicVolume * _masterVolume;
-            }
-
-            // Обновляем ambient
-            if (ambientSource != null)
-            {
-                ambientSource.volume = _ambientVolume * _masterVolume;
-            }
-
-            // Обновляем все активные звуковые эффекты
-            UpdateAllSoundEffectsVolume();
-        }
-
-        private void UpdateAllSoundEffectsVolume()
-        {
-            foreach (var source in _activeSoundSources)
-            {
-                if (source != null)
-                {
-                    // Сохраняем оригинальную громкость звука (без учета SFX и Master volume)
-                    float originalVolume = source.volume / (_sfxVolume * _masterVolume);
-                    source.volume = originalVolume * _sfxVolume * _masterVolume;
-                }
-            }
-        }
-
-        private float LinearToDecibel(float linear)
-        {
-            if (linear <= 0.0001f) return -80f;
-            return 20f * Mathf.Log10(linear);
-        }
+        public void SetAmbientVolumeDirect(float volume) => SetAmbientVolume(volume);
 
         #endregion
 
@@ -558,6 +524,7 @@ namespace Gameplay.Systems
                 {
                     var source = _activeSoundSources[0];
                     _activeSoundSources.RemoveAt(0);
+                    _gains.Remove(source);
                     Destroy(source);
                 }
             }

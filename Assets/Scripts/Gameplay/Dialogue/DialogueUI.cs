@@ -145,7 +145,7 @@ namespace Gameplay.Dialogue
 
             if (node.voiceLine != null && voiceSource != null)
             {
-                voiceSource.PlayOneShot(node.voiceLine);
+                voiceSource.PlayOneShot(node.voiceLine, Gameplay.Systems.SoundManager.EffectsLevel);
             }
     
             UpdateOptions();

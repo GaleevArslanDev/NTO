@@ -62,15 +62,11 @@ namespace UI
         [SerializeField] private float playerStopThreshold = 3f;
         
         [Header("Story Mode")]
-        [SerializeField] private bool storyMode = true;
         [SerializeField] private List<string> storyCommentCategories = new List<string> { "StoryIntroduction", "StoryTutorial", "StoryGuide", "StoryVillage", "StoryFinal" };
 
         private AssistantMood _currentMood = AssistantMood.Neutral;
         private StoryManager _storyManager;
         
-        [Header("Localization Settings")]
-        [SerializeField] private string commentBaseKey = "assistant";
-    
         [System.Serializable]
         public class CommentCategory
         {

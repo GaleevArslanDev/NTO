@@ -67,8 +67,9 @@ namespace Gameplay.Characters.Player
         private void Start()
         {
             Cursor.lockState = CursorLockMode.Locked;
+            _currentMouseSensitivity = mouseSensitivity;
             _walkAudioSource = SoundManager.Instance.PlaySoundEffect(walkSound, 0.5f, true);
-            _walkAudioSource.volume = 0;
+            SoundManager.Instance.SetEffectGain(_walkAudioSource, 0f);
             
             if (GameSettings.Instance != null)
             {
@@ -91,11 +92,11 @@ namespace Gameplay.Characters.Player
             // Обновляем звук ходьбы в зависимости от состояния
             if (_isGrounded && (Mathf.Abs(Input.GetAxis("Horizontal")) > 0.1f || Mathf.Abs(Input.GetAxis("Vertical")) > 0.1f))
             {
-                _walkAudioSource.volume = _isCrouching ? 0.3f : (_currentSpeed == runSpeed ? 0.7f : 0.5f);
+                SoundManager.Instance.SetEffectGain(_walkAudioSource, _isCrouching ? 0.3f : (_currentSpeed == runSpeed ? 0.7f : 0.5f));
             }
             else
             {
-                _walkAudioSource.volume = 0;
+                SoundManager.Instance.SetEffectGain(_walkAudioSource, 0f);
             }
         
             // Звук приземления
@@ -152,8 +153,9 @@ namespace Gameplay.Characters.Player
         {
             if (playerCamera == null) return;
         
-            var mouseX = Input.GetAxis("Mouse X") * _currentMouseSensitivity * Time.deltaTime;
-            var mouseY = Input.GetAxis("Mouse Y") * _currentMouseSensitivity * Time.deltaTime;
+            // Mouse axes already report frame deltas. Preserve the previous 60 FPS feel.
+            var mouseX = Input.GetAxis("Mouse X") * (_currentMouseSensitivity / 60f);
+            var mouseY = Input.GetAxis("Mouse Y") * (_currentMouseSensitivity / 60f);
             
             if (GameSettings.Instance != null && GameSettings.Instance.InvertMouseY)
             {

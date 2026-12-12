@@ -246,6 +246,8 @@ namespace Data.Game
         public bool fullscreen = true;
         public int resolutionWidth = 1920;
         public int resolutionHeight = 1080;
+        public uint refreshNumerator;
+        public uint refreshDenominator;
         public int qualityLevel = 2; // Среднее качество
         public bool vsyncEnabled = true;
         public int textureQuality = 0;

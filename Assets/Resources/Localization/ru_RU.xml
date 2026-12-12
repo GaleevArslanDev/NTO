@@ -19,7 +19,12 @@
 
 	
 	
-		<string key="tutorial_controls">Эй, вставай! Нет времени объяснять. Валим отсюда, пока здесь всё не обвалилось. Видишь инструмент в твоей правой руке? Это МТБ — мультитул. Он добывает ресурсы, отстреливается и переводит речь инопланетян.WASD - передвижение CTRL - присесть SPACE - прыжок E - диалог с NPC F - прокачка закрыть меню-E</string>
+		<string name="tutorial_controls">Эй, вставай! Нужно выбраться отсюда. МТБ в твоей руке помогает добывать ресурсы и переводить речь инопланетян.
+
+WASD — движение · Ctrl — присесть · Пробел — прыжок
+E — разговор · F — услуги
+
+E или Esc — закрыть</string>
 		
 	
 
@@ -39,7 +44,7 @@
 
 	<string name="assistant_story_npc_approach">Смотри, кто-то приближается. Будь готов.</string>
 
-	<string name="assistant_story_npc_comment">Хм, %1$s? Мне нравится это имя.</string>
+	<string name="assistant_story_npc_comment">Хм, {0}? Мне нравится это имя.</string>
 
 	<string name="assistant_story_walk_encouragement">Интересно, куда они нас ведут? Ладно, пойдём посмотрим.</string>
 
@@ -543,21 +548,21 @@
 	<string name="settings_language-header">Язык</string>
 	<string name="settings_fullscreen">Полноэкранный режим</string>
 	<string name="settings_audio-header">Звук</string>
-	<string name="settings_master-audio-header">Громкость общего звука</string>
-	<string name="settings_sfx-audio-header">Громкость звуковых эффектов</string>
-	<string name="settings_music-audio-header">Громкость фоновой музыки</string>
+	<string name="settings_master-audio-header">Общая громкость</string>
+	<string name="settings_sfx-audio-header">Эффекты</string>
+	<string name="settings_music-audio-header">Музыка</string>
 	<string name="settings_graphics-header">Графика</string>
-	<string name="settings_resolution-header">Разрешение</string>
+	<string name="settings_resolution-header">Разрешение и частота</string>
 	<string name="settings_quality-header">Качество</string>
 	<string name="settings_vsync">V-Sync</string>
 	<string name="settings_shadow-quality-header">Качество теней</string>
 	<string name="settings_texture-quality-header">Качество текстур</string>
-	<string name="settings_anti-aliasing-header">Anti-aliasing</string>
-	<string name="settings_controls-header">Anti-aliasing</string>
-	<string name="settings_mouse-sensitivity-header">Чувствительность мыши</string>
-	<string name="settings_invert">Инвертировать Y-ось мыши</string>
+	<string name="settings_anti-aliasing-header">Сглаживание</string>
+	<string name="settings_controls-header">Управление</string>
+	<string name="settings_mouse-sensitivity-header">Чувствительность</string>
+	<string name="settings_invert">Инверсия мыши по Y</string>
 	<string name="settings_saves-header">Сохранения</string>
-	<string name="settings_autosaves-header">Частота автосохранений</string>
+	<string name="settings_autosaves-header">Автосохранение</string>
 	<string name="settings_texture-quality_full">Полное</string>
 	<string name="settings_texture-quality_half">Половина</string>
 	<string name="settings_texture-quality_quarter">Четверть</string>
@@ -569,4 +574,45 @@
 	<string name="settings_anti-aliasing_2x">2x</string>
 	<string name="settings_anti-aliasing_4x">4x</string>
 	<string name="settings_anti-aliasing_8x">8x</string>
+	<string name="main_menu_start">Начать игру</string>
+	<string name="main_menu_load">Загрузить игру</string>
+	<string name="main_menu_settings">Настройки</string>
+	<string name="main_menu_exit">Выход</string>
+	<string name="Crystal_Blue">Золото</string>
+	<string name="Crystal_Red">Кристалл</string>
+	<string name="story_npc_follow_mayor">Мы отведём тебя к Священному камню. Если он признает в тебе избранного, за тобой пойдёт вся деревня.</string>
+	<string name="story_black_screen">Два часа ритуальных танцев у камня спустя…</string>
+	<string name="story_village_show_blacksmith">Вот моя кузница. Приноси материалы, и я улучшу твой МТБ.</string>
+	<string name="story_village_show_farmer">Это мои поля. Помоги мне, и урожай обеспечит тебя ресурсами.</string>
+	<string name="story_village_show_questgiver">Здесь я выдаю задания. Покажу тебе заброшенные шахты и пещеры с сокровищами.</string>
+	<string name="story_village_show_mayor">Здесь я живу. Заходи, если захочешь узнать больше об истории нашего народа.</string>
+	<string name="story_npc_follow">Следуй за нами к Священному камню.</string>
+	<string name="story_final_complete">Ратуша достигла высшего уровня. Спасибо за помощь деревне!</string>
+	<string name="story_npc_greeting_mayor">Я Зол, глава деревни.</string>
+	<string name="story_npc_greeting_blacksmith">Я Брук, местный кузнец.</string>
+	<string name="story_npc_greeting_farmer">Меня зовут Горк. Я ухаживаю за полями.</string>
+	<string name="story_npc_greeting_questgiver">Я Лип. У меня найдётся для тебя дело.</string>
+	<string name="farmer-collect-resources">Забрать ресурсы ({0})</string>
+	<string name="farmer-nothing-to-collect">Пока нечего собирать</string>
+	<string name="farmer-no-resources">Нет доступных ресурсов</string>
+	<string name="farmer-collected">Собрано ресурсов: {0}</string>
+	<string name="town-hall_title">Ратуша · уровень {0}</string>
+	<string name="town-hall_level-description-1">Открой первый уровень технологий и развивай деревню.</string>
+	<string name="town-hall_level-description-2">Открой второй уровень технологий фермы и кузницы.</string>
+	<string name="town-hall_level-description-3">Открой третий уровень технологий и заверши развитие ратуши.</string>
+	<string name="town-hall_level-description-4">Ратуша полностью улучшена.</string>
+	<string name="relationship_change_positive">Отношения с {1} улучшились на {0}.</string>
+	<string name="relationship_notification_negative">Отношения с {1} ухудшились ({0}).</string>
+	<string name="relationship_notification_neutral">Отношения с {0} без изменений.</string>
+	<string name="settings_refresh-hint">В оконном режиме частоту задаёт система.</string>
+	<string name="settings_screenshots">Снимки для сохранений</string>
+	<string name="settings_checksum">Проверять целостность сохранений</string>
+	<string name="settings_backups">Создавать резервные копии</string>
+	<string name="settings_reset">По умолчанию</string>
+	<string name="saves-panel_count">Сохранений: {0}</string>
+	<string name="saves-panel_load">Загрузить</string>
+	<string name="saves-panel_missing">Нет снимка</string>
+	<string name="saves-panel_damaged">Файл повреждён</string>
+	<string name="saves-panel_hint">Начните новую игру, чтобы создать первое сохранение.</string>
+	<string name="saves-panel_empty">Нет сохранений</string>
 </resources>

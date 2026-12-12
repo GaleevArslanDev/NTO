@@ -40,8 +40,6 @@ namespace Gameplay.Systems
         [Header("Camera Settings")]
         [SerializeField] private Camera storyCamera;
         [SerializeField] private Camera playerCamera;
-        [SerializeField] private float cameraMoveSpeed = 5f;
-        [SerializeField] private float cameraRotationSpeed = 2f;
         
         [Header("UI References")]
         [SerializeField] private Image blackScreen;
@@ -71,7 +69,6 @@ namespace Gameplay.Systems
         private AIAssistant _aiAssistant;
         private PlayerController _playerController;
         private Coroutine _currentStoryCoroutine;
-        private bool _isMovementLearned = false;
         private bool _isTutorialCompleted = false;
         private bool _isFinalCutscenePlayed = false;
         
@@ -321,7 +318,6 @@ namespace Gameplay.Systems
                 yield return null;
             }
             
-            _isMovementLearned = true;
         }
         
         private IEnumerator MoveNPCsToPlayer()
@@ -865,6 +861,7 @@ namespace Gameplay.Systems
             if (finalMusic != null && _musicSource != null)
             {
                 _musicSource.clip = finalMusic;
+                if (GameSettings.Instance != null) _musicSource.volume = GameSettings.Instance.MusicVolume;
                 _musicSource.Play();
             }
             

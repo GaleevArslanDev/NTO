@@ -10,6 +10,7 @@ namespace UI
     public class SettingsUI : MonoBehaviour
     {
         public static SettingsUI Instance;
+        public event System.Action Closed;
 
         [Header("Main References")]
         [SerializeField] private GameObject settingsPanel;
@@ -51,57 +52,47 @@ namespace UI
         [SerializeField] private Toggle backupsToggle;
 
         private Resolution[] _availableResolutions;
-        private SettingsSaveData _originalSettings;
+        [SerializeField] private AudioClip effectsPreview;
+        private float _nextPreview;
+
+        private static readonly int[] Samples = { 0, 2, 4, 8 };
         private SettingsSaveData _currentSettings;
-        private bool _isInitialized;
+        private bool _updating;
+        private PauseMenuController _pause;
+
+        private TMP_Dropdown[] _dropdowns;
 
         private void Awake()
         {
-            if (Instance == null)
-            {
-                Instance = this;
-            }
-            else
-            {
-                Destroy(gameObject);
-            }
-        }
-
-        private void Start()
-        {
-            InitializeUI();
-            LoadCurrentSettings();
-            
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.RegisterUIOpen();
-            }
-        }
-
-        private void InitializeUI()
-        {
-            if (_isInitialized) return;
-
-            // Кнопки
+            Instance = this;
+            _dropdowns = new[] { languageDropdown, resolutionDropdown, qualityDropdown,
+                textureQualityDropdown, shadowQualityDropdown, antiAliasingDropdown };
             closeButton.onClick.AddListener(CloseSettings);
             applyButton.onClick.AddListener(ApplySettings);
-            resetButton.onClick.AddListener(ResetToDefaults);
+            resetButton.onClick.AddListener(() => Display(GameSettings.Instance.GetDefaultSettings()));
+            masterVolumeSlider.onValueChanged.AddListener(PreviewVolume);
+            musicVolumeSlider.onValueChanged.AddListener(PreviewVolume);
+            sfxVolumeSlider.onValueChanged.AddListener(PreviewVolume);
+            sfxVolumeSlider.onValueChanged.AddListener(_ =>
+            {
+                if (_updating || effectsPreview == null || Time.unscaledTime < _nextPreview) return;
+                _nextPreview = Time.unscaledTime + 0.25f;
+                GameSettings.Instance.PlaySfx(effectsPreview);
+            });
+            mouseSensitivitySlider.onValueChanged.AddListener(value => mouseSensitivityText.text = $"{value:F0}");
+            autoSaveSlider.onValueChanged.AddListener(value => autoSaveText.text = FormatInterval(value));
+        }
 
-            // Общие настройки
-            InitializeLanguageDropdown();
-            InitializeResolutionDropdown();
-            InitializeQualityDropdowns();
+        private static string FormatInterval(float value) =>
+            $"{(int)value / 60}:{(int)value % 60:00}";
 
-            // Слайдеры
-            masterVolumeSlider.onValueChanged.AddListener(value => UpdateVolumeText(masterVolumeText, value));
-            musicVolumeSlider.onValueChanged.AddListener(value => UpdateVolumeText(musicVolumeText, value));
-            sfxVolumeSlider.onValueChanged.AddListener(value => UpdateVolumeText(sfxVolumeText, value));
-            mouseSensitivitySlider.onValueChanged.AddListener(value => 
-                mouseSensitivityText.text = $"{value:F0}");
-            autoSaveSlider.onValueChanged.AddListener(value => 
-                autoSaveText.text = $"{value:F0}s");
-
-            _isInitialized = true;
+        private void PreviewVolume(float unused)
+        {
+            if (_updating) return;
+            UpdateVolumeText(masterVolumeText, masterVolumeSlider.value);
+            UpdateVolumeText(musicVolumeText, musicVolumeSlider.value);
+            UpdateVolumeText(sfxVolumeText, sfxVolumeSlider.value);
+            GameSettings.Instance.PreviewAudio(masterVolumeSlider.value, musicVolumeSlider.value, sfxVolumeSlider.value);
         }
 
         private void InitializeLanguageDropdown()
@@ -124,24 +115,11 @@ namespace UI
         {
             resolutionDropdown.ClearOptions();
             _availableResolutions = Screen.resolutions;
-            var options = new List<TMP_Dropdown.OptionData>();
-            var currentResolutionIndex = 0;
-
-            for (int i = 0; i < _availableResolutions.Length; i++)
-            {
-                var resolution = _availableResolutions[i];
-                var option = $"{resolution.width} x {resolution.height} @ {resolution.refreshRate}Hz";
-                options.Add(new TMP_Dropdown.OptionData(option));
-
-                if (resolution.width == Screen.currentResolution.width && 
-                    resolution.height == Screen.currentResolution.height)
-                {
-                    currentResolutionIndex = i;
-                }
-            }
-
-            resolutionDropdown.options = options;
-            resolutionDropdown.value = currentResolutionIndex;
+            if (_availableResolutions.Length == 0) _availableResolutions = new[] { Screen.currentResolution };
+            var labels = new List<string>();
+            foreach (var mode in _availableResolutions)
+                labels.Add($"{mode.width} x {mode.height}   {mode.refreshRateRatio.value:0.##} Hz");
+            resolutionDropdown.AddOptions(labels);
         }
 
         private void InitializeQualityDropdowns()
@@ -181,42 +159,33 @@ namespace UI
             text.text = $"{Mathf.RoundToInt(value * 100)}%";
         }
 
-        public void ShowSettings()
+        public void ShowSettings(PauseMenuController owner = null)
         {
             settingsPanel.SetActive(true);
-            LoadCurrentSettings();
-            
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.RegisterUIOpen();
-            }
+            _pause = owner;
+            InitializeLanguageDropdown();
+            InitializeResolutionDropdown();
+            Display(GameSettings.Instance.GetCurrentSettings());
         }
 
         public void CloseSettings()
         {
             settingsPanel.SetActive(false);
-            
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.RegisterUIClose();
-            }
+            if (_pause != null) _pause.CloseSubMenu();
+            Closed?.Invoke();
         }
 
-        private void LoadCurrentSettings()
+        private void OnDisable()
         {
-            if (GameSettings.Instance != null)
-            {
-                _currentSettings = GameSettings.Instance.GetCurrentSettings();
-                _originalSettings = JsonUtility.FromJson<SettingsSaveData>(
-                    JsonUtility.ToJson(_currentSettings)
-                );
-
-                UpdateUIFromSettings();
-            }
+            var settings = GameSettings.Instance;
+            if (settings != null) settings.PreviewAudio(settings.MasterVolume, settings.MusicVolume, settings.SfxVolume);
         }
 
-        private void UpdateUIFromSettings()
+        private void Display(SettingsSaveData settings)
         {
+            _currentSettings = settings;
+            _updating = true;
+            InitializeQualityDropdowns();
             // Общие
             var languages = LocalizationManager.LocalizationManager.Instance.GetAvailableLanguages();
             var languageIndex = languages.FindIndex(l => l.localizationCode == _currentSettings.language);
@@ -232,16 +201,12 @@ namespace UI
             UpdateVolumeText(sfxVolumeText, _currentSettings.sfxVolume);
 
             // Графика
-            var resIndex = System.Array.FindIndex(_availableResolutions, r => 
-                r.width == _currentSettings.resolutionWidth && 
-                r.height == _currentSettings.resolutionHeight);
-            if (resIndex >= 0) resolutionDropdown.value = resIndex;
-            
+            resolutionDropdown.value = GameSettings.FindDisplayMode(_availableResolutions, settings);
             qualityDropdown.value = _currentSettings.qualityLevel;
             vsyncToggle.isOn = _currentSettings.vsyncEnabled;
             textureQualityDropdown.value = _currentSettings.textureQuality;
             shadowQualityDropdown.value = _currentSettings.shadowQuality;
-            antiAliasingDropdown.value = _currentSettings.antiAliasing / 2;
+            antiAliasingDropdown.value = Mathf.Max(0, System.Array.IndexOf(Samples, settings.antiAliasing));
 
             // Управление
             mouseSensitivitySlider.value = _currentSettings.mouseSensitivity;
@@ -250,10 +215,13 @@ namespace UI
 
             // Сохранения
             autoSaveSlider.value = _currentSettings.autoSaveInterval;
-            autoSaveText.text = $"{_currentSettings.autoSaveInterval:F0}s";
+            autoSaveText.text = FormatInterval(settings.autoSaveInterval);
             screenshotsToggle.isOn = _currentSettings.enableScreenshots;
             checksumToggle.isOn = _currentSettings.enableChecksum;
             backupsToggle.isOn = _currentSettings.backupSaves;
+            foreach (var dropdown in _dropdowns) dropdown.RefreshShownValue();
+            _updating = false;
+            PreviewVolume(0);
         }
 
         private void ApplySettings()
@@ -275,11 +243,14 @@ namespace UI
                 // Графика
                 resolutionWidth = _availableResolutions[resolutionDropdown.value].width,
                 resolutionHeight = _availableResolutions[resolutionDropdown.value].height,
+                refreshNumerator = _availableResolutions[resolutionDropdown.value].refreshRateRatio.numerator,
+                refreshDenominator = _availableResolutions[resolutionDropdown.value].refreshRateRatio.denominator,
+                screenshotQuality = _currentSettings.screenshotQuality,
                 qualityLevel = qualityDropdown.value,
                 vsyncEnabled = vsyncToggle.isOn,
                 textureQuality = textureQualityDropdown.value,
                 shadowQuality = shadowQualityDropdown.value,
-                antiAliasing = antiAliasingDropdown.value * 2,
+                antiAliasing = Samples[antiAliasingDropdown.value],
 
                 // Управление
                 mouseSensitivity = mouseSensitivitySlider.value,
@@ -294,21 +265,9 @@ namespace UI
 
             // Применяем настройки
             GameSettings.Instance.SetCurrentSettings(newSettings);
-            GameSettings.Instance.SaveSettings();
             GameSettings.Instance.ApplySettings();
-
-            Debug.Log("Settings applied and saved");
-        }
-
-        private void ResetToDefaults()
-        {
-            if (GameSettings.Instance != null)
-            {
-                var defaultSettings = GameSettings.Instance.GetDefaultSettings();
-                GameSettings.Instance.SetCurrentSettings(defaultSettings);
-                UpdateUIFromSettings();
-                ApplySettings();
-            }
+            GameSettings.Instance.SaveSettings();
+            Display(newSettings);
         }
 
         private string GetSelectedLanguageCode()
@@ -321,20 +280,17 @@ namespace UI
             return "ru-RU";
         }
 
-        private void Update()
+        private void LateUpdate()
         {
-            if (settingsPanel.activeInHierarchy && Input.GetKeyDown(KeyCode.Escape))
-            {
-                CloseSettings();
-            }
+            if (!Input.GetKeyDown(KeyCode.Escape)) return;
+            foreach (var dropdown in _dropdowns)
+                if (dropdown.IsExpanded) return;
+            CloseSettings();
         }
 
         private void OnDestroy()
         {
-            if (UIManager.Instance != null && settingsPanel.activeSelf)
-            {
-                UIManager.Instance.RegisterUIClose();
-            }
+            if (Instance == this) Instance = null;
         }
     }
 }

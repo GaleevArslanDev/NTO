@@ -67,6 +67,8 @@ namespace UI
         private void Update()
         {
             if (!allowPauseInGame) return;
+            // Settings handles Escape, including open dropdowns, while pause owns the cursor.
+            if (settingsPanel != null && settingsPanel.activeInHierarchy) return;
             if (UIManager.Instance.IsAnyUIOpen()) return;
             
             if (Input.GetKeyDown(pauseKey))
@@ -193,7 +195,7 @@ namespace UI
             var settingsUI = settingsPanel.GetComponent<SettingsUI>();
             if (settingsUI != null)
             {
-                settingsUI.ShowSettings();
+                settingsUI.ShowSettings(this);
             }
         }
         

@@ -44,6 +44,7 @@ namespace Gameplay.Systems
 
         [Header("UI")] public GameObject saveIndicator;
 
+        private bool _restoring;
         private string SaveFolder => Path.Combine(Application.dataPath, "Saves");
         private string AutoSavePath => Path.Combine(SaveFolder, "autosave.json");
 
@@ -78,6 +79,8 @@ namespace Gameplay.Systems
 
         private void Update()
         {
+            if (PlayerController.Instance == null) return;
+
             // Автосохранение по таймеру
             _autoSaveTimer += Time.deltaTime;
             if (_autoSaveTimer >= autoSaveInterval)
@@ -250,6 +253,7 @@ namespace Gameplay.Systems
 
         public void AutoSave()
         {
+            if (_restoring || PlayerController.Instance == null) return;
             if (enableAutoSaveScreenshots)
             {
                 StartCoroutine(CreateAutoSaveWithScreenshot());
@@ -259,7 +263,6 @@ namespace Gameplay.Systems
                 SaveGame("autosave");
             }
 
-            Debug.Log("Game auto-saved");
         }
 
         private IEnumerator CreateAutoSaveWithScreenshot()
@@ -284,6 +287,11 @@ namespace Gameplay.Systems
             // Сохраняем игру
             var result = SaveGameData(saveData, "autosave");
             result.LogResult();
+            if (!result.Success)
+            {
+                HideSaveIndicator();
+                yield break;
+            }
 
             // Показываем результат
             ShowSaveIndicator();
@@ -293,15 +301,11 @@ namespace Gameplay.Systems
         {
             try
             {
-                var saveData = CreateSaveData(saveName);
-                var json = JsonUtility.ToJson(saveData, true);
-                var filePath = GetSaveFilePath(saveName);
-                
-                saveData.farmManagerData = FarmManager.Instance?.GetSaveData();
+                if (string.IsNullOrEmpty(saveName)) saveName = "quicksave";
+                var result = SaveGameData(CreateSaveData(saveName), saveName);
+                result.LogResult();
+                if (!result.Success) return;
 
-                File.WriteAllText(filePath, json);
-
-                Debug.Log($"Game saved: {filePath}");
                 OnGameSaved?.Invoke();
 
                 // Обновляем список сохранений если это ручное сохранение
@@ -321,30 +325,24 @@ namespace Gameplay.Systems
         {
             try
             {
-                var filePath = GetSaveFilePath(saveName);
-                if (!File.Exists(filePath))
+                var result = LoadGameData(saveName, out var saveData);
+                if (!result.Success)
                 {
-                    Debug.LogWarning($"Save file not found: {filePath}");
+                    result.LogResult();
                     return false;
                 }
 
-                var json = File.ReadAllText(filePath);
-                var saveData = JsonUtility.FromJson<GameSaveData>(json);
-
-                ApplySaveData(saveData);
-                
-                if (saveData.settingsData != null && !string.IsNullOrEmpty(saveData.settingsData.language))
+                _restoring = true;
+                try
                 {
-                    Core.StaticSaveData.LanguageOverride = saveData.settingsData.language;
-            
-                    // Применяем настройки
-                    if (GameSettings.Instance != null)
-                    {
-                        GameSettings.Instance.SetCurrentSettings(saveData.settingsData);
-                    }
+                    ApplySaveData(saveData);
                 }
-
-                Debug.Log($"Game loaded: {filePath}");
+                finally
+                {
+                    _restoring = false;
+                }
+                
+                Debug.Log($"Game loaded: {saveName}");
                 OnGameLoaded?.Invoke();
 
                 return true;
@@ -467,6 +465,11 @@ namespace Gameplay.Systems
             // Сохраняем игру
             var result = SaveGameData(saveData, formattedName);
             result.LogResult();
+            if (!result.Success)
+            {
+                HideSaveIndicator();
+                yield break;
+            }
 
             // Показываем результат
             ShowSaveIndicator();
@@ -499,14 +502,15 @@ namespace Gameplay.Systems
                 // Добавляем контрольную сумму если включено
                 if (enableChecksum)
                 {
-                    saveData.checksum = CalculateChecksum(saveData);
+                    saveData.checksum = string.Empty;
+                    saveData.checksum = HashJson(JsonUtility.ToJson(saveData));
                 }
 
                 // Сериализуем данные
                 var json = JsonUtility.ToJson(saveData, true);
 
                 // Сохраняем в файл
-                File.WriteAllText(filePath, json);
+                WriteAtomically(filePath, json);
 
                 var fileInfo = new FileInfo(filePath);
                 return SaveOperationResult.FromSuccess($"Game saved successfully", filePath, fileInfo.Length);
@@ -518,8 +522,9 @@ namespace Gameplay.Systems
             }
         }
 
-        private SaveOperationResult LoadGameData(string saveName)
+        private SaveOperationResult LoadGameData(string saveName, out GameSaveData saveData)
         {
+            saveData = null;
             try
             {
                 var filePath = GetSaveFilePath(saveName);
@@ -534,12 +539,13 @@ namespace Gameplay.Systems
                 var json = File.ReadAllText(filePath);
 
                 // Десериализуем данные
-                var saveData = JsonUtility.FromJson<GameSaveData>(json);
+                saveData = JsonUtility.FromJson<GameSaveData>(json);
+                if (saveData == null) return ValidateSaveData(null);
 
                 // Проверяем контрольную сумму если включено
                 if (enableChecksum && !string.IsNullOrEmpty(saveData.checksum))
                 {
-                    var currentChecksum = CalculateChecksum(saveData);
+                    var currentChecksum = ChecksumFromFile(json, saveData.checksum);
                     if (currentChecksum != saveData.checksum)
                     {
                         return SaveOperationResult.FromError("Save file checksum mismatch - data may be corrupted",
@@ -577,6 +583,30 @@ namespace Gameplay.Systems
             if (saveData.playerData == null)
                 return SaveOperationResult.FromError("Player data is missing", SaveErrorType.InvalidData);
 
+            if (!saveData.isValid || saveData.worldData == null || saveData.buildingData == null ||
+                saveData.inventoryData == null || saveData.techData?.unlockedNodes == null ||
+                saveData.questData == null || saveData.npcsData == null ||
+                saveData.npcsData.Any(npc => npc == null) || saveData.playerData.dialogueFlags == null)
+                return SaveOperationResult.FromError("Incomplete save", SaveErrorType.InvalidData);
+
+            var farm = saveData.farmManagerData;
+            if ((farm == null || !farm.hasSnapshot) && saveData.buildingData.farmPlots != null)
+            {
+                var legacyPlots = saveData.buildingData.farmPlots.Values;
+                var legacyIds = new HashSet<string>();
+                if (legacyPlots.Any(plot => plot == null || string.IsNullOrEmpty(plot.plotId) ||
+                    !legacyIds.Add(plot.plotId)))
+                    return SaveOperationResult.FromError("Invalid legacy farm plots", SaveErrorType.InvalidData);
+            }
+
+            if (farm != null && farm.hasSnapshot)
+            {
+                var ids = new HashSet<string>();
+                if (farm.farmPlots == null || farm.farmPlots.Any(plot => plot == null ||
+                    string.IsNullOrEmpty(plot.plotId) || !ids.Add(plot.plotId)))
+                    return SaveOperationResult.FromError("Invalid farm plots", SaveErrorType.InvalidData);
+            }
+
             // Проверка версии игры
             if (saveData.gameVersion != gameVersion)
             {
@@ -587,29 +617,48 @@ namespace Gameplay.Systems
             return SaveOperationResult.FromSuccess("Save data validation passed");
         }
 
-        private string CalculateChecksum(GameSaveData saveData)
+        private static void WriteAtomically(string path, string json)
         {
+            var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                // Временно убираем checksum чтобы он не влиял на расчет
-                var originalChecksum = saveData.checksum;
-                saveData.checksum = string.Empty;
-
-                var json = JsonUtility.ToJson(saveData);
-                using var sha256 = SHA256.Create();
-                var bytes = Encoding.UTF8.GetBytes(json);
-                var hash = sha256.ComputeHash(bytes);
-
-                // Восстанавливаем checksum
-                saveData.checksum = originalChecksum;
-
-                return Convert.ToBase64String(hash);
+                File.WriteAllText(temporary, json);
+                if (File.Exists(path)) File.Replace(temporary, path, null);
+                else File.Move(temporary, path);
             }
-            catch (Exception e)
+            finally
             {
-                Debug.LogError($"Failed to calculate checksum: {e.Message}");
-                return string.Empty;
+                if (File.Exists(temporary)) File.Delete(temporary);
             }
+        }
+
+        private static string HashJson(string compactJson)
+        {
+            using var sha256 = SHA256.Create();
+            return Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(compactJson)));
+        }
+
+        private static string ChecksumFromFile(string json, string checksum)
+        {
+            // Hash the original schema. Reserializing adds fields absent in old saves.
+            var compact = new StringBuilder(json.Length);
+            bool quoted = false;
+            for (int i = 0; i < json.Length; i++)
+            {
+                char ch = json[i];
+                if (!quoted && char.IsWhiteSpace(ch)) continue;
+                compact.Append(ch);
+                if (quoted && ch == '\\' && i + 1 < json.Length)
+                    compact.Append(json[++i]);
+                else if (ch == '"')
+                    quoted = !quoted;
+            }
+
+            const string prefix = "\"checksum\":\"";
+            var text = compact.ToString();
+            int index = text.LastIndexOf(prefix + checksum + "\"", StringComparison.Ordinal);
+            if (index < 0) return null;
+            return HashJson(text.Remove(index + prefix.Length, checksum.Length));
         }
 
         private void CreateBackup(string originalFilePath)
@@ -742,6 +791,7 @@ namespace Gameplay.Systems
                 enemiesData = CreateEnemiesSaveData(),
                 npcsData = CreateNpcsSaveData(),
                 buildingData = CreateBuildingSaveData(),
+                farmManagerData = FarmManager.Instance?.GetSaveData(),
                 techData = CreateTechSaveData(),
                 inventoryData = CreateInventorySaveData(),
                 questData = CreateQuestSaveData(),
@@ -1051,12 +1101,12 @@ namespace Gameplay.Systems
             if (playerData != null)
             {
                 // Миграция старых данных если нужно
-                if (questData.activeQuests.Count == 0 && playerData.activeQuests.Count > 0)
+                if (questSystem == null && playerData.activeQuests.Count > 0)
                 {
                     questData.activeQuests = playerData.activeQuests;
                 }
 
-                if (questData.completedQuests.Count == 0 && playerData.completedQuests.Count > 0)
+                if (questSystem == null && playerData.completedQuests.Count > 0)
                 {
                     questData.completedQuests = playerData.completedQuests;
                 }
@@ -1144,8 +1194,11 @@ namespace Gameplay.Systems
                 // 2. Затем применяем игровые данные
                 ApplyPlayerSaveData(saveData.playerData);
                 ApplyInventorySaveData(saveData.inventoryData);
+                // Remove plots from the previous session before replaying legacy tech unlocks.
+                if (FarmManager.Instance != null && saveData.farmManagerData?.hasSnapshot != true)
+                    FarmManager.Instance.ApplySaveData(new FarmManagerSaveData { hasSnapshot = true });
                 ApplyTechSaveData(saveData.techData);
-                ApplyBuildingSaveData(saveData.buildingData);
+                ApplyBuildingSaveData(saveData.buildingData, saveData.farmManagerData);
                 ApplyQuestSaveData(saveData.questData);
 
                 // 3. Затем ресурсы
@@ -1154,11 +1207,6 @@ namespace Gameplay.Systems
                 // 4. Затем NPC
                 ApplyNpcsSaveData(saveData.npcsData);
                 
-                if (saveData.farmManagerData != null && FarmManager.Instance != null)
-                {
-                    FarmManager.Instance.ApplySaveData(saveData.farmManagerData);
-                }
-
                 // 5. Убедимся, что EnemySpawnManager готов перед загрузкой врагов
                 StartCoroutine(WaitForEnemySpawnManagerAndRestore(saveData.enemiesData));
 
@@ -1166,7 +1214,7 @@ namespace Gameplay.Systems
             }
             catch (Exception e)
             {
-                Debug.LogError($"Error applying save data: {e.Message}");
+                throw new InvalidOperationException("Error applying save data: " + e.Message, e);
             }
         }
 
@@ -1363,7 +1411,7 @@ namespace Gameplay.Systems
                 .ToList();
         }
 
-        private void ApplyBuildingSaveData(BuildingSaveData data)
+        private void ApplyBuildingSaveData(BuildingSaveData data, FarmManagerSaveData farm)
         {
             var buildingManager = BuildingManager.Instance;
             var townHall = TownHall.Instance;
@@ -1399,18 +1447,28 @@ namespace Gameplay.Systems
                 townHall.UpdateVisualModel();
             }
 
-            if (farmManager != null)
+            if (farmManager == null) return;
+            if (farm != null && farm.hasSnapshot)
             {
-                // Восстанавливаем фермерские участки
-                foreach (var plotData in data.farmPlots.Values)
-                {
-                    farmManager.UnlockFarmPlot(plotData.plotId, plotData.resourceType, plotData.productionRate);
-                    if (plotData.isActive)
-                    {
-                        farmManager.SetPlotTimer(plotData.plotId, plotData.timer);
-                    }
-                }
+                farmManager.ApplySaveData(farm);
+                return;
             }
+
+            // Legacy files contain no accumulated amounts. Keep tech unlocks if plots are absent.
+            if (data.farmPlots == null || data.farmPlots.Count == 0) return;
+            var migrated = new FarmManagerSaveData { hasSnapshot = true };
+            foreach (var old in data.farmPlots.Values)
+            {
+                migrated.farmPlots.Add(new Gameplay.Buildings.FarmPlotSaveData
+                {
+                    plotId = old.plotId,
+                    resourceType = old.resourceType,
+                    productionRate = old.productionRate,
+                    isActive = old.isActive,
+                    timer = old.timer
+                });
+            }
+            farmManager.ApplySaveData(migrated);
         }
 
         private void ApplyTechSaveData(TechSaveData techData)
@@ -1462,9 +1520,23 @@ namespace Gameplay.Systems
 
             if (playerData != null)
             {
-                playerData.activeQuests = data.activeQuests;
-                playerData.completedQuests = data.completedQuests;
+                playerData.activeQuests = questSystem != null
+                    ? questSystem.GetActiveQuests().Select(q => q.questId).ToList()
+                    : data.activeQuests ?? new List<string>();
+                playerData.completedQuests = questSystem != null
+                    ? questSystem.GetCompletedQuests().Select(q => q.questId).ToList()
+                    : data.completedQuests ?? new List<string>();
             }
+        }
+
+        public void ApplySavePreferences(SettingsSaveData settings)
+        {
+            autoSaveInterval = settings.autoSaveInterval;
+            enableScreenshots = enableAutoSaveScreenshots = settings.enableScreenshots;
+            screenshotQuality = settings.screenshotQuality;
+            enableChecksum = settings.enableChecksum;
+            backupSaves = settings.backupSaves;
+            if (backupSaves && maxBackupCount < 1) maxBackupCount = 3;
         }
 
         public void SaveSettings(SettingsSaveData settings)
@@ -1473,7 +1545,7 @@ namespace Gameplay.Systems
             {
                 var settingsPath = Path.Combine(SaveFolder, "settings.json");
                 var json = JsonUtility.ToJson(settings, true);
-                File.WriteAllText(settingsPath, json);
+                WriteAtomically(settingsPath, json);
                 Debug.Log($"Settings saved to: {settingsPath}");
             }
             catch (Exception e)
