@@ -30,7 +30,7 @@ MonoBehaviour:
       floatValue: 1
       intValue: 0
       stringValue: Crystal_Red
-    graphPosition: {x: -727, y: -318}
+    graphPosition: {x: -439, y: -832}
     icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_crystal_red1
     nameLocalizationKey: farmer_passive_crystals2
@@ -47,7 +47,7 @@ MonoBehaviour:
       floatValue: 2
       intValue: 0
       stringValue: Crystal_Red
-    graphPosition: {x: -288, y: -318}
+    graphPosition: {x: 0, y: -832}
     icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_crystal_red2
     nameLocalizationKey: farmer_passive_crystals3
@@ -64,7 +64,7 @@ MonoBehaviour:
       floatValue: 5
       intValue: 0
       stringValue: Crystal_Red
-    graphPosition: {x: 151, y: -318}
+    graphPosition: {x: 439, y: -832}
     icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_wood
     nameLocalizationKey: farmer_passive_wood1
@@ -80,7 +80,7 @@ MonoBehaviour:
       floatValue: 1
       intValue: 0
       stringValue: Wood
-    graphPosition: {x: -727, y: 418}
+    graphPosition: {x: -439, y: -96}
     icon: {fileID: 1949063333, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_wood1
     nameLocalizationKey: farmer_passive_wood2
@@ -97,7 +97,7 @@ MonoBehaviour:
       floatValue: 4
       intValue: 0
       stringValue: Wood
-    graphPosition: {x: -288, y: 418}
+    graphPosition: {x: 0, y: -96}
     icon: {fileID: 1949063333, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_wood2
     nameLocalizationKey: farmer_passive_wood3
@@ -114,7 +114,7 @@ MonoBehaviour:
       floatValue: 10
       intValue: 0
       stringValue: Wood
-    graphPosition: {x: 151, y: 418}
+    graphPosition: {x: 439, y: -96}
     icon: {fileID: 1949063333, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_metal
     nameLocalizationKey: farmer_passive_iron1
@@ -130,7 +130,7 @@ MonoBehaviour:
       floatValue: 1
       intValue: 0
       stringValue: Metal
-    graphPosition: {x: -727, y: 50}
+    graphPosition: {x: -439, y: -464}
     icon: {fileID: 1435439831, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_metal1
     nameLocalizationKey: farmer_passive_iron2
@@ -147,7 +147,7 @@ MonoBehaviour:
       floatValue: 3
       intValue: 0
       stringValue: Metal
-    graphPosition: {x: -288, y: 50}
+    graphPosition: {x: 0, y: -464}
     icon: {fileID: 1435439831, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_metal2
     nameLocalizationKey: farmer_passive_iron3
@@ -164,7 +164,7 @@ MonoBehaviour:
       floatValue: 8
       intValue: 0
       stringValue: Metal
-    graphPosition: {x: 151, y: 50}
+    graphPosition: {x: 439, y: -464}
     icon: {fileID: 1435439831, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_stone
     nameLocalizationKey: farmer_passive_stone1
@@ -180,7 +180,7 @@ MonoBehaviour:
       floatValue: 1
       intValue: 0
       stringValue: Stone
-    graphPosition: {x: -727, y: 234}
+    graphPosition: {x: -439, y: -280}
     icon: {fileID: -1857887304, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_stone1
     nameLocalizationKey: farmer_passive_stone2
@@ -197,7 +197,7 @@ MonoBehaviour:
       floatValue: 4
       intValue: 0
       stringValue: Stone
-    graphPosition: {x: -288, y: 234}
+    graphPosition: {x: 0, y: -280}
     icon: {fileID: -1857887304, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_stone2
     nameLocalizationKey: farmer_passive_stone3
@@ -214,7 +214,7 @@ MonoBehaviour:
       floatValue: 12
       intValue: 0
       stringValue: Stone
-    graphPosition: {x: 151, y: 234}
+    graphPosition: {x: 439, y: -280}
     icon: {fileID: -1857887304, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_gold
     nameLocalizationKey: farmer_passive_gold1
@@ -230,7 +230,7 @@ MonoBehaviour:
       floatValue: 1
       intValue: 0
       stringValue: Gold
-    graphPosition: {x: -727, y: -134}
+    graphPosition: {x: -439, y: -648}
     icon: {fileID: 1188255092, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_gold1
     nameLocalizationKey: farmer_passive_gold2
@@ -247,7 +247,7 @@ MonoBehaviour:
       floatValue: 3
       intValue: 0
       stringValue: Metal
-    graphPosition: {x: -288, y: -134}
+    graphPosition: {x: 0, y: -648}
     icon: {fileID: 1188255092, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   - nodeId: passive_gold2
     nameLocalizationKey: farmer_passive_gold3
@@ -264,6 +264,344 @@ MonoBehaviour:
       floatValue: 7
       intValue: 0
       stringValue: Gold
-    graphPosition: {x: 151, y: -134}
+    graphPosition: {x: 439, y: -648}
     icon: {fileID: 1188255092, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_miners_1
+    nameLocalizationKey: front_miners_1
+    descriptionLocalizationKey: front_miners_1_desc
+    tier: 1
+    unlockCost:
+    - type: 2
+      amount: 6
+    - type: 3
+      amount: 4
+    prerequisiteNodes: []
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 1
+      stringValue: miners
+    graphPosition: {x: -439, y: -1016}
+    icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_miners_2
+    nameLocalizationKey: front_miners_2
+    descriptionLocalizationKey: front_miners_2_desc
+    tier: 2
+    unlockCost:
+    - type: 2
+      amount: 12
+    - type: 4
+      amount: 8
+    prerequisiteNodes:
+    - front_miners_1
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 2
+      stringValue: miners
+    graphPosition: {x: 0, y: -1016}
+    icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_miners_3
+    nameLocalizationKey: front_miners_3
+    descriptionLocalizationKey: front_miners_3_desc
+    tier: 3
+    unlockCost:
+    - type: 2
+      amount: 18
+    - type: 4
+      amount: 12
+    prerequisiteNodes:
+    - front_miners_2
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 3
+      stringValue: miners
+    graphPosition: {x: 439, y: -1016}
+    icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_mining_1
+    nameLocalizationKey: front_mining_1
+    descriptionLocalizationKey: front_mining_1_desc
+    tier: 1
+    unlockCost:
+    - type: 2
+      amount: 6
+    - type: 3
+      amount: 4
+    prerequisiteNodes:
+    - front_miners_1
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 1
+      stringValue: mining
+    graphPosition: {x: -439, y: -1200}
+    icon: {fileID: 1949063333, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_mining_2
+    nameLocalizationKey: front_mining_2
+    descriptionLocalizationKey: front_mining_2_desc
+    tier: 2
+    unlockCost:
+    - type: 2
+      amount: 12
+    - type: 4
+      amount: 8
+    prerequisiteNodes:
+    - front_mining_1
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 2
+      stringValue: mining
+    graphPosition: {x: 0, y: -1200}
+    icon: {fileID: 1949063333, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_mining_3
+    nameLocalizationKey: front_mining_3
+    descriptionLocalizationKey: front_mining_3_desc
+    tier: 3
+    unlockCost:
+    - type: 2
+      amount: 18
+    - type: 4
+      amount: 12
+    prerequisiteNodes:
+    - front_mining_2
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 3
+      stringValue: mining
+    graphPosition: {x: 439, y: -1200}
+    icon: {fileID: 1949063333, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_couriers_1
+    nameLocalizationKey: front_couriers_1
+    descriptionLocalizationKey: front_couriers_1_desc
+    tier: 1
+    unlockCost:
+    - type: 2
+      amount: 6
+    - type: 3
+      amount: 4
+    prerequisiteNodes: []
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 1
+      stringValue: couriers
+    graphPosition: {x: -439, y: -1384}
+    icon: {fileID: 1435439831, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_couriers_2
+    nameLocalizationKey: front_couriers_2
+    descriptionLocalizationKey: front_couriers_2_desc
+    tier: 2
+    unlockCost:
+    - type: 2
+      amount: 12
+    - type: 4
+      amount: 8
+    prerequisiteNodes:
+    - front_couriers_1
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 2
+      stringValue: couriers
+    graphPosition: {x: 0, y: -1384}
+    icon: {fileID: 1435439831, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_couriers_3
+    nameLocalizationKey: front_couriers_3
+    descriptionLocalizationKey: front_couriers_3_desc
+    tier: 3
+    unlockCost:
+    - type: 2
+      amount: 18
+    - type: 4
+      amount: 12
+    prerequisiteNodes:
+    - front_couriers_2
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 3
+      stringValue: couriers
+    graphPosition: {x: 439, y: -1384}
+    icon: {fileID: 1435439831, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_flight_1
+    nameLocalizationKey: front_flight_1
+    descriptionLocalizationKey: front_flight_1_desc
+    tier: 1
+    unlockCost:
+    - type: 2
+      amount: 6
+    - type: 3
+      amount: 4
+    prerequisiteNodes:
+    - front_couriers_1
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 1
+      stringValue: flight
+    graphPosition: {x: -439, y: -1568}
+    icon: {fileID: -1857887304, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_flight_2
+    nameLocalizationKey: front_flight_2
+    descriptionLocalizationKey: front_flight_2_desc
+    tier: 2
+    unlockCost:
+    - type: 2
+      amount: 12
+    - type: 4
+      amount: 8
+    prerequisiteNodes:
+    - front_flight_1
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 2
+      stringValue: flight
+    graphPosition: {x: 0, y: -1568}
+    icon: {fileID: -1857887304, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_flight_3
+    nameLocalizationKey: front_flight_3
+    descriptionLocalizationKey: front_flight_3_desc
+    tier: 3
+    unlockCost:
+    - type: 2
+      amount: 18
+    - type: 4
+      amount: 12
+    prerequisiteNodes:
+    - front_flight_2
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 3
+      stringValue: flight
+    graphPosition: {x: 439, y: -1568}
+    icon: {fileID: -1857887304, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_range_1
+    nameLocalizationKey: front_range_1
+    descriptionLocalizationKey: front_range_1_desc
+    tier: 1
+    unlockCost:
+    - type: 2
+      amount: 6
+    - type: 3
+      amount: 4
+    prerequisiteNodes: []
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 1
+      stringValue: range
+    graphPosition: {x: -439, y: -1752}
+    icon: {fileID: 1188255092, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_range_2
+    nameLocalizationKey: front_range_2
+    descriptionLocalizationKey: front_range_2_desc
+    tier: 2
+    unlockCost:
+    - type: 2
+      amount: 12
+    - type: 4
+      amount: 8
+    prerequisiteNodes:
+    - front_range_1
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 2
+      stringValue: range
+    graphPosition: {x: 0, y: -1752}
+    icon: {fileID: 1188255092, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_range_3
+    nameLocalizationKey: front_range_3
+    descriptionLocalizationKey: front_range_3_desc
+    tier: 3
+    unlockCost:
+    - type: 2
+      amount: 18
+    - type: 4
+      amount: 12
+    prerequisiteNodes:
+    - front_range_2
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 3
+      stringValue: range
+    graphPosition: {x: 439, y: -1752}
+    icon: {fileID: 1188255092, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_cargo_1
+    nameLocalizationKey: front_cargo_1
+    descriptionLocalizationKey: front_cargo_1_desc
+    tier: 1
+    unlockCost:
+    - type: 2
+      amount: 6
+    - type: 3
+      amount: 4
+    prerequisiteNodes: []
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 1
+      stringValue: cargo
+    graphPosition: {x: -439, y: -1936}
+    icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_cargo_2
+    nameLocalizationKey: front_cargo_2
+    descriptionLocalizationKey: front_cargo_2_desc
+    tier: 2
+    unlockCost:
+    - type: 2
+      amount: 12
+    - type: 4
+      amount: 8
+    prerequisiteNodes:
+    - front_cargo_1
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 2
+      stringValue: cargo
+    graphPosition: {x: 0, y: -1936}
+    icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
+  - nodeId: front_cargo_3
+    nameLocalizationKey: front_cargo_3
+    descriptionLocalizationKey: front_cargo_3_desc
+    tier: 3
+    unlockCost:
+    - type: 2
+      amount: 18
+    - type: 4
+      amount: 12
+    prerequisiteNodes:
+    - front_cargo_2
+    isUnlocked: 0
+    effects:
+    - effectType: 9
+      floatValue: 0
+      intValue: 3
+      stringValue: cargo
+    graphPosition: {x: 439, y: -1936}
+    icon: {fileID: 1134975902, guid: e2cd182f694ea9143b2f5fad5e7a0a9e, type: 3}
   maxTier: 5

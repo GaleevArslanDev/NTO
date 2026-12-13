@@ -68,7 +68,37 @@ namespace Gameplay.Items
             }
         }
     
-        public void StartBreaking(float vacuumSpeedMultiplier)
+        private NTO.Frontier.FrontierWorld _world;
+        private int _siteId, _bonus, _units;
+
+        public void BindSite(NTO.Frontier.FrontierWorld world, int id)
+        {
+            _world = world;
+            _siteId = id;
+            resourceId = "frontier-" + id;
+            _hasCheckedCollection = true;
+        }
+
+        public void BeginDrill(float progress)
+        {
+            if (_isCollected || _isBeingBroken) return;
+            StopAllCoroutines();
+            transform.position = _originalPosition;
+            StartBreaking(1, true);
+            _currentBreakProgress = progress;
+        }
+
+        public void AdvanceDrill(float progress, int bonus)
+        {
+            if (!_isBeingBroken || _isCollected) return;
+            _currentBreakProgress = Mathf.Clamp01(progress);
+            if (breakProgressSlider) breakProgressSlider.UpdateSlider(_currentBreakProgress);
+            if (_currentBreakProgress < 1) return;
+            _bonus = bonus;
+            CompleteBreaking();
+        }
+
+        public void StartBreaking(float vacuumSpeedMultiplier, bool manual = false)
         {
             if (_isCollected || _isBeingBroken) return;
         
@@ -89,7 +119,7 @@ namespace Gameplay.Items
             
             PlayBreakingSound();
         
-            StartCoroutine(BreakingRoutine(vacuumSpeedMultiplier));
+            if (!manual) StartCoroutine(BreakingRoutine(vacuumSpeedMultiplier));
         }
         
         private void PlayBreakingSound()
@@ -189,7 +219,14 @@ namespace Gameplay.Items
                 breakProgressUI.SetActive(false);
             }
             
-            if (ResourceManager.Instance != null)
+            _units = _world ? _world.Collect(_siteId) : data.amount;
+            var expedition = NTO.Frontier.FrontierWorld.Instance;
+            if (expedition)
+            {
+                expedition.state.pendingType = data.type;
+                expedition.state.pendingUnits = (_units + _bonus) * PlayerProgression.Instance.collectedAmountMultiplier;
+            }
+            if (!_world && ResourceManager.Instance != null)
             {
                 ResourceManager.Instance.MarkResourceCollected(resourceId);
             }
@@ -238,7 +275,7 @@ namespace Gameplay.Items
             {
                 var progress = time / duration;
                 var targetPos = target.position + randomOffset;
-                transform.position = Vector3.Lerp(startPos, targetPos, progress);
+                transform.position = Vector3.Lerp(startPos, targetPos, progress * progress);
         
                 var scaleFactor = Mathf.SmoothStep(1f, 0f, progress);
                 transform.localScale = startScale * scaleFactor;
@@ -257,7 +294,9 @@ namespace Gameplay.Items
             if (Inventory.Instance != null)
             {
                 Debug.Log($"Adding {data.type} x{data.amount}");
-                Inventory.Instance.AddItem(data.type, data.amount * PlayerProgression.Instance.collectedAmountMultiplier);
+                var expedition = NTO.Frontier.FrontierWorld.Instance;
+                if (expedition) expedition.state.pendingUnits = 0;
+                Inventory.Instance.AddItem(data.type, (_units + _bonus) * PlayerProgression.Instance.collectedAmountMultiplier);
             }
             else
             {

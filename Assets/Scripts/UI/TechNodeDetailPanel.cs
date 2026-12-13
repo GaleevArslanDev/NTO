@@ -124,6 +124,7 @@ namespace UI
         {
             return effect.effectType switch
             {
+                EffectType.Frontier => LocalizationManager.LocalizationManager.Instance.GetString("front_"+effect.stringValue+"_"+effect.intValue),
                 EffectType.FireRateMultiplier => LocalizationManager.LocalizationManager.Instance.GetString("tech-node-detail-panel_fire-rate-multiplier-label", ((effect.floatValue - 1) * 100).ToString("F0")),
                 EffectType.DamageMultiplier => LocalizationManager.LocalizationManager.Instance.GetString("tech-node-detail-panel_damage-multiplier-label", ((effect.floatValue - 1) * 100).ToString("F0")),
                 EffectType.MiningSpeedMultiplier => LocalizationManager.LocalizationManager.Instance.GetString("tech-node-detail-panel_mining-speed-label", ((effect.floatValue - 1) * 100).ToString("F0")),

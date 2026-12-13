@@ -5022,7 +5022,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.3
+  near clip plane: 0.06
   far clip plane: 1000
   field of view: 60
   orthographic: 0
@@ -5109,9 +5109,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   laserBeam: {fileID: 7052232013821290324}
-  laserDuration: 0.05
-  laserColor: {r: 1, g: 0, b: 0, a: 1}
-  laserWidth: 0.005
+  laserDuration: 0.14
+  laserColor: {r: 1, g: 0.055, b: 0.035, a: 1}
+  laserWidth: 0.025
   reloadSlider: {fileID: 0}
   reloadFill: {fileID: 0}
   reloadingColor: {r: 1, g: 0, b: 0, a: 1}

@@ -207,6 +207,7 @@ namespace Data.Game
     public class TechSaveData
     {
         public StringBoolDictionary unlockedNodes = new StringBoolDictionary();
+        public string frontier;
         public List<string> unlockedTrees = new List<string>();
     }
 

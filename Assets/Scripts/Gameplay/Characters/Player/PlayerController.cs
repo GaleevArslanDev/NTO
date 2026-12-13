@@ -35,6 +35,7 @@ namespace Gameplay.Characters.Player
 
         private CharacterController _characterController;
         private Vector3 _velocity;
+        public void ResetFall() => _velocity = Vector3.zero;
         private float _xRotation;
         private bool _isGrounded;
 

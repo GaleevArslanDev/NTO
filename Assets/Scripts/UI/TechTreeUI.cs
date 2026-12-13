@@ -15,6 +15,7 @@ namespace UI
         [Header("UI References")]
         public GameObject techTreePanel;
         public Transform nodesContainer;
+        [SerializeField] private ScrollRect graphScroll;
         public Transform connectionsContainer;
         public GameObject nodePrefab;
         public GameObject connectionPrefab;
@@ -132,6 +133,14 @@ namespace UI
                     : localization.GetString("tech-tree_view-only");
             }
 
+            if (graphScroll)
+            {
+                graphScroll.StopMovement();
+                graphScroll.content.anchoredPosition = Vector2.zero;
+                float bottom = tree.nodes.Count == 0 ? 0 : tree.nodes.Min(n => n.graphPosition.y);
+                graphScroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                    Mathf.Max(graphScroll.viewport.rect.height, 130 - bottom));
+            }
             GenerateTreeUI();
         }
 
@@ -191,6 +200,7 @@ namespace UI
             var rect = nodeObj.GetComponent<RectTransform>();
             if (rect == null) return;
 
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f,1);
             rect.anchoredPosition = node.graphPosition;
 
             var nodeUI = nodeObj.GetComponent<TechNodeUI>();
@@ -238,6 +248,8 @@ namespace UI
                         continue;
                     }
 
+                    var connectionRect = connectionObj.GetComponent<RectTransform>();
+                    connectionRect.anchorMin = connectionRect.anchorMax = new Vector2(.5f,1);
                     var connection = connectionObj.GetComponent<UILineConnection>();
                     if (connection == null)
                     {

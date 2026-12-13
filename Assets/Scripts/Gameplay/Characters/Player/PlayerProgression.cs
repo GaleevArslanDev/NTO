@@ -56,7 +56,7 @@ namespace Gameplay.Characters.Player
         public bool CanUnlockTech(string nodeId, TechTree techTree)
         {
             var node = techTree.nodes.Find(n => n.nodeId == nodeId);
-            if (node == null) return false;
+            if (node == null || node.isUnlocked) return false;
 
             // Проверяем уровень ратуши
             var currentTier = TownHall.Instance.GetUnlockedTechTier();
@@ -113,6 +113,9 @@ namespace Gameplay.Characters.Player
             {
                 switch (effect.effectType)
                 {
+                    case EffectType.Frontier:
+                        NTO.Frontier.FrontierWorld.Instance?.Upgrade(effect.stringValue,effect.intValue);
+                        break;
                     case EffectType.FireRateMultiplier:
                         fireRateMultiplier *= effect.floatValue;
                         UpdateMtbStats();
@@ -214,6 +217,8 @@ namespace Gameplay.Characters.Player
                 }
             }
             
+            var world = NTO.Frontier.FrontierWorld.Instance;
+            if (world) saveData.frontier = JsonUtility.ToJson(world.state);
             return saveData;
         }
 
@@ -223,7 +228,9 @@ namespace Gameplay.Characters.Player
     
             // Сначала сбрасываем все технологии
             ResetTechProgress();
-    
+            var world = NTO.Frontier.FrontierWorld.Instance;
+            if (world) world.LoadSession(data.frontier);
+
             // Затем применяем сохраненные состояния
             var trees = new[] { forgeTechTree, farmTechTree, generalTechTree };
             foreach (var tree in trees)
@@ -274,6 +281,7 @@ namespace Gameplay.Characters.Player
         public void ResetTechProgress()
         {
             _unlockedTechs.Clear();
+            collectedAmountMultiplier = 1;
             
             // Сбрасываем все технологии в заблокированное состояние
             var trees = new[] { forgeTechTree, farmTechTree, generalTechTree };

@@ -9,6 +9,8 @@ namespace Gameplay.Items
     public class Mtb : MonoBehaviour
     {
         public static Mtb Instance;
+        [SerializeField] private NTO.Frontier.Drill drill;
+        public bool CollectionPending => _isVacuuming;
     
         [Header("Vacuum Settings")]
         [SerializeField] private float vacuumRadius = 5f;
@@ -27,7 +29,7 @@ namespace Gameplay.Items
         [SerializeField] private LineRenderer laserBeam;
         [SerializeField] private float laserDuration = 0.1f;
         [SerializeField] private Color laserColor = Color.red;
-        [SerializeField] private float laserWidth = 0.1f;
+        [SerializeField] private float laserWidth = 0.025f;
     
         [Header("UI References")]
         [SerializeField] private Slider reloadSlider;
@@ -77,8 +79,8 @@ namespace Gameplay.Items
             {
                 laserBeam.startColor = laserColor;
                 laserBeam.endColor = laserColor;
-                laserBeam.startWidth = laserWidth;
-                laserBeam.endWidth = laserWidth;
+                laserBeam.widthCurve = AnimationCurve.Constant(0f, 1f, 1f);
+                laserBeam.widthMultiplier = laserWidth;
                 laserBeam.positionCount = 2;
                 laserBeam.enabled = false;
             }
@@ -91,9 +93,14 @@ namespace Gameplay.Items
 
         private void Update()
         {
+            if (!drill && NTO.Frontier.FrontierWorld.Instance)
+                drill=NTO.Frontier.FrontierWorld.Instance.drill;
             UpdateReloadIndicator();
-            if (Cursor.lockState == CursorLockMode.None) return;
-            HandleItemTargeting();
+            bool gameplay = Cursor.lockState == CursorLockMode.Locked && Time.timeScale > 0;
+            if (drill && drill.isActiveAndEnabled)
+                drill.Tick(vacuumRadius, itemLayer, vacuumSpeedMultiplier, gameplay && !_isVacuuming);
+            else if (gameplay) HandleItemTargeting();
+            if (!gameplay || (drill && Input.GetMouseButton(1))) return;
             HandleWeapon();
         }
     
@@ -169,6 +176,8 @@ namespace Gameplay.Items
         private void HandleWeapon()
         {
             if (!Input.GetMouseButtonDown(0) || !(Time.time >= _nextFireTime) || _isReloading) return;
+            if (!Camera.main || (drill && drill.Locked)) return;
+            if (drill) drill.Pulse();
             Shoot();
             _nextFireTime = Time.time + fireRate;
         }
@@ -191,6 +200,12 @@ namespace Gameplay.Items
             }
         }
     
+        private void LateUpdate()
+        {
+            if (laserBeam && laserBeam.enabled && drill && drill.pulseSocket)
+                laserBeam.SetPosition(0, drill.pulseSocket.position);
+        }
+
         private void ShowLaserBeam()
         {
             if (laserBeam == null) return;
@@ -200,6 +215,8 @@ namespace Gameplay.Items
     
         private IEnumerator LaserBeamRoutine()
         {
+            if (drill && drill.beam) laserBeam.sharedMaterial = drill.beam.sharedMaterial;
+            laserBeam.useWorldSpace = true;
             laserBeam.enabled = true;
         
             var elapsedTime = 0f;
@@ -209,7 +226,7 @@ namespace Gameplay.Items
                 if (Camera.main != null)
                 {
                     var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-                    var startPoint = transform.position;
+                    var startPoint = drill && drill.pulseSocket ? drill.pulseSocket.position : transform.position;
                     Vector3 endPoint;
 
                     if (Physics.Raycast(ray, out var hit, weaponRange, enemyLayer))
@@ -247,10 +264,11 @@ namespace Gameplay.Items
             SetParticleColor(item.data.particleColor);
             vacuumParticles.Play();
             
-            item.StartCollection(transform, vacuumSpeedMultiplier);
+            item.StartCollection(drill && drill.miningSocket ? drill.miningSocket : transform, vacuumSpeedMultiplier);
             
             yield return new WaitForSeconds(item.data.vacuumTime * (1f / vacuumSpeedMultiplier));
     
+            while (item) yield return null;
             _isVacuuming = false;
         }
     

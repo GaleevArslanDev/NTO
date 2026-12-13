@@ -88,7 +88,8 @@
         PassiveIncome,
         UnlockBuilding,
         UnlockUpgradeTier,
-        CollectedAmountMultiplier
+        CollectedAmountMultiplier,
+        Frontier
     }
     
     public enum Trait
