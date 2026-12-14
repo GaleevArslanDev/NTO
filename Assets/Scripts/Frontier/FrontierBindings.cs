@@ -71,7 +71,6 @@ namespace NTO.Frontier
             Signal+=Animate;
             Configure(sand,new Color(.89f,.52f,.31f,.42f),1.2f,60,8);
             Configure(warp,Color.cyan,.075f,0,2);
-            Configure(drill.contact,new Color(.38f,1,1),.027f,35,.12f);
             Configure(trail,new Color(1,.28f,.06f),1.2f,55,1);
         }
 
@@ -105,12 +104,6 @@ namespace NTO.Frontier
 
         private void Visuals()
         {
-            var cam=Camera.main;
-            if(cam && drill.miningSocket.parent!=cam.transform)
-            {
-                drill.miningSocket.SetParent(cam.transform,false);
-                drill.pulseSocket.SetParent(cam.transform,false);
-            }
             if(hud && hud.activeSelf!=(!menu && !story)) hud.SetActive(!menu && !story);
             if(sand) sand.transform.position=player.transform.position+Vector3.up*2;
             if(trail && meteor)

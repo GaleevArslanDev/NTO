@@ -24,6 +24,8 @@ namespace Gameplay.Items
         [SerializeField] private List<InventorySlot> items;
     
         public UnityAction<ItemType, int> OnInventoryChanged;
+        public event UnityAction<ItemType,int> Received;
+        public event System.Action Cleared;
 
         private void Awake()
         {
@@ -39,6 +41,7 @@ namespace Gameplay.Items
     
         public void AddItem(ItemType type, int count = 1)
         {
+            int before = GetItemCount(type);
             var existingSlot = items.Find(slot => slot.type == type);
             if (existingSlot != null)
             {
@@ -50,7 +53,10 @@ namespace Gameplay.Items
                 items.Add(new InventorySlot { type = type, count = count });
             }
         
-            OnInventoryChanged?.Invoke(type, GetItemCount(type));
+            int total = GetItemCount(type);
+            OnInventoryChanged?.Invoke(type, total);
+            if (total > before && (!SaveManager.Instance || !SaveManager.Instance.IsRestoring))
+                Received?.Invoke(type, total - before);
             
             if (count >= 5 || type == ItemType.CrystalRed || type == ItemType.CrystalBlue)
             {
@@ -94,6 +100,7 @@ namespace Gameplay.Items
         public void ClearInventory()
         {
             items.Clear();
+            Cleared?.Invoke();
         }
     
         public int GetCapacity() => _capacity;

@@ -103,6 +103,7 @@ namespace Gameplay.Systems
                     if (reactiveDialogue != null)
                     {
                         reactiveDialogue.enabled = !storyMode;
+                        if (!storyMode) reactiveDialogue.ResumeConversations();
                         if (storyMode)
                         {
                             reactiveDialogue.StopAllCoroutines();
@@ -138,12 +139,15 @@ namespace Gameplay.Systems
             StartCoroutine(CheckStoryProgress());
         }
         
+        private bool restoredStory;
+
         private IEnumerator CheckStoryProgress()
         {
             // Ждем инициализации систем сохранения
             yield return new WaitForSeconds(0.5f);
             
             // Если скип или обучение уже пройдено, запускаем свободную игру
+            if (restoredStory) yield break;
             if (skipTutorial || _isTutorialCompleted)
             {
                 StartFreePlay();
@@ -777,7 +781,7 @@ namespace Gameplay.Systems
                     reactiveDialogue.enabled = enable;
                     if (enable)
                     {
-                        reactiveDialogue.ResetDialogueSequence();
+                        reactiveDialogue.ResumeConversations();
                     }
                     else
                     {
@@ -1111,7 +1115,9 @@ namespace Gameplay.Systems
         {
             if (saveData == null) return;
             
-            _isTutorialCompleted = saveData.isTutorialCompleted;
+            restoredStory = true;
+            if (_currentStoryCoroutine != null) StopCoroutine(_currentStoryCoroutine);
+            _isTutorialCompleted = skipTutorial || saveData.isTutorialCompleted;
             _isFinalCutscenePlayed = saveData.isFinalCutscenePlayed;
             _currentState = saveData.currentState;
             

@@ -72,7 +72,8 @@ namespace Gameplay.Characters.NPC
             
             _npcBehaviour?.SetDialogueState(true);
         
-            DialogueManager.Instance.StartDialogue(this, treeName);
+            if (!DialogueManager.Instance.StartDialogue(this, treeName))
+                _npcBehaviour?.SetDialogueState(false);
         }
 
         public void OnDialogueEnded()

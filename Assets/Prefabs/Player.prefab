@@ -5111,7 +5111,7 @@ MonoBehaviour:
   laserBeam: {fileID: 7052232013821290324}
   laserDuration: 0.14
   laserColor: {r: 1, g: 0.055, b: 0.035, a: 1}
-  laserWidth: 0.025
+  laserWidth: 0.055
   reloadSlider: {fileID: 0}
   reloadFill: {fileID: 0}
   reloadingColor: {r: 1, g: 0, b: 0, a: 1}
@@ -5137,7 +5137,7 @@ LineRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 39bf5e4a6cd5d4ef71e19ab02498ccf0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

@@ -15,29 +15,23 @@ public class StartTutorialMenu : MonoBehaviour
     private bool hasBeenShown = false;
     private bool isActive = false;
 
-    System.Collections.IEnumerator Start()
-    {
-        // LocalizationManager initializes in Start, regardless of component order.
-        yield return null;
-        if (showOnlyOnce)
-        {
-            hasBeenShown = PlayerPrefs.GetInt("TutorialShown", 0) == 1;
-        }
+    public static bool IsOpen { get; private set; }
+    public static int ClosedFrame { get; private set; } = -1;
 
-        if (!hasBeenShown || !showOnlyOnce)
-        {
-            ShowTutorial();
-        }
-        else
-        {
-            if (tutorialPanel != null)
-                tutorialPanel.SetActive(false);
-        }
+    private void Awake()
+    {
+        if (tutorialPanel) tutorialPanel.SetActive(false);
+    }
+
+    public void ShowForNewGame()
+    {
+        hasBeenShown = showOnlyOnce && PlayerPrefs.GetInt("TutorialShown", 0) == 1;
+        if (!hasBeenShown) ShowTutorial();
     }
 
     void Update()
     {
-        if (isActive && (Input.GetKeyDown(closeKey1) || Input.GetKeyDown(closeKey2)))
+        if (isActive && (Input.GetKeyDown(closeKey1) || Input.GetKeyDown(closeKey2) || Input.GetKeyDown(KeyCode.Tab)))
         {
             HideTutorial();
         }
@@ -48,7 +42,7 @@ public class StartTutorialMenu : MonoBehaviour
         if (tutorialPanel != null)
         {
             tutorialPanel.SetActive(true);
-            isActive = true;
+            isActive = IsOpen = true;
 
             LoadTutorialText();
 
@@ -80,7 +74,9 @@ public class StartTutorialMenu : MonoBehaviour
         if (tutorialPanel != null)
         {
             tutorialPanel.SetActive(false);
-            isActive = false;
+            if (!isActive) return;
+            ClosedFrame = Time.frameCount;
+            isActive = IsOpen = false;
 
             if (pauseGameWhenOpen)
             {
@@ -104,6 +100,7 @@ public class StartTutorialMenu : MonoBehaviour
 
     void OnDestroy()
     {
+        if (isActive) IsOpen = false;
         if (isActive && pauseGameWhenOpen)
         {
             Time.timeScale = 1f;

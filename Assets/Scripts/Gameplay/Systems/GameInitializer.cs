@@ -33,7 +33,7 @@ namespace Gameplay.Systems
             }
             
             // Даем дополнительное время для инициализации всех систем
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSecondsRealtime(0.1f);
             Debug.Log("GameInitializer: After additional delay");
 
             // Проверяем наличие SaveManager
@@ -44,7 +44,8 @@ namespace Gameplay.Systems
             }
 
             // Проверяем, нужно ли загружать сохранение
-            if (Core.StaticSaveData.ShouldLoadSave)
+            bool loading = Core.StaticSaveData.ShouldLoadSave;
+            if (loading)
             {
                 string saveName = Core.StaticSaveData.SaveToLoad;
                 Debug.Log($"GameInitializer: Loading save after scene transition: {saveName}");
@@ -77,6 +78,7 @@ namespace Gameplay.Systems
                 LocalizationManager.LocalizationManager.Instance.ReloadCurrentLanguage();
             }
 
+            if (!loading) FindObjectOfType<StartTutorialMenu>()?.ShowForNewGame();
             Debug.Log("GameInitializer: Initialization complete");
         }
     }

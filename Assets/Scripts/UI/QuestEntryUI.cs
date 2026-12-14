@@ -32,6 +32,15 @@ namespace UI
             {
                 progressText.text = $"{quest.currentKills}/{quest.requiredKills}";
             }
+            else if (showProgress && quest.type == QuestType.GatherResources && quest.requirements.Count > 0 && Gameplay.Items.Inventory.Instance)
+            {
+                var req = quest.requirements[0];
+                progressText.text = $"{Gameplay.Items.Inventory.Instance.GetItemCount(req.type)}/{req.amount}";
+            }
+            else if (showProgress && quest.type == QuestType.KeepPromise)
+            {
+                progressText.text = $"{QuestSystem.Instance.journal.delivered}/{quest.promisesRequired}";
+            }
             else
             {
                 progressText.text = "";
@@ -48,7 +57,7 @@ namespace UI
             // Добавляем обработчик клика на всю запись для режима просмотра
             if (isNpcMode) return;
             var entryButton = GetComponent<Button>();
-            entryButton.onClick.AddListener(OnSelectClicked);
+            if (entryButton) entryButton.onClick.AddListener(OnSelectClicked);
         }
     
         private void OnSelectClicked()

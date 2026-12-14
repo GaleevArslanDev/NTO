@@ -14,6 +14,7 @@ namespace Gameplay.Characters.Player
         [Header("UI Indicators")]
         [SerializeField] private GameObject interactionPrompt;
     
+        private bool _couldTalk;
         private Camera _mainCamera;
         private NpcInteraction _currentNpc;
         private ReactiveDialogueTrigger _currentReactiveNpc;
@@ -27,7 +28,16 @@ namespace Gameplay.Characters.Player
 
         private void Update()
         {
+            if (Cursor.lockState != CursorLockMode.Locked || Time.timeScale <= 0)
+            {
+                HideInteractionPrompt();
+                _currentNpc = null;
+                return;
+            }
             CheckForNpc();
+            bool canTalk = _currentReactiveNpc && _currentReactiveNpc.CanTalk;
+            if (canTalk != _couldTalk) UpdateInteractionPrompt();
+            _couldTalk = canTalk;
             HandleInteractionInput();
         }
     
@@ -74,7 +84,7 @@ namespace Gameplay.Characters.Player
     
             var npcName = _currentNpc.GetNpcName();
     
-            if (_currentReactiveNpc != null && _currentReactiveNpc.IsCalling)
+            if (_currentReactiveNpc != null && _currentReactiveNpc.CanTalk)
             {
                 textMesh.text = LocalizationManager.LocalizationManager.Instance.GetString("npc-interaction-prompt_calling", npcName);
             }
@@ -89,7 +99,7 @@ namespace Gameplay.Characters.Player
             if (_currentNpc == null) return;
             
             // Реактивный диалог по E
-            if (Input.GetKeyDown(interactionKey) && _currentReactiveNpc != null && _currentReactiveNpc.IsCalling)
+            if (Input.GetKeyDown(interactionKey) && _currentReactiveNpc != null && _currentReactiveNpc.CanTalk)
             {
                 _currentReactiveNpc.TriggerDialogue();
             }

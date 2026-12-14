@@ -66,7 +66,7 @@ namespace UI
         
         private void Update()
         {
-            if (!allowPauseInGame) return;
+            if (!allowPauseInGame || StartTutorialMenu.IsOpen || StartTutorialMenu.ClosedFrame == Time.frameCount) return;
             // Settings handles Escape, including open dropdowns, while pause owns the cursor.
             if (settingsPanel != null && settingsPanel.activeInHierarchy) return;
             if (UIManager.Instance.IsAnyUIOpen()) return;

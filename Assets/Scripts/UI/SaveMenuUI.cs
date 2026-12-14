@@ -26,7 +26,11 @@ namespace UI
         private List<GameObject> _saveEntries = new List<GameObject>();
         private PauseMenuController _pauseMenu;
         
-        private void Start()
+        [SerializeField] private TMP_Text saveStatus;
+        [SerializeField] private ScrollRect saveScroll;
+        private int lastSaveFrame = -1;
+
+        private void Awake()
         {
             InitializeButtons();
             _pauseMenu = FindObjectOfType<PauseMenuController>();
@@ -36,11 +40,13 @@ namespace UI
             {
                 saveNameInput.text = $"{defaultSaveName} {DateTime.Now:HH-mm}";
                 saveNameInput.onEndEdit.AddListener(OnSaveNameChanged);
+                saveNameInput.onSubmit.AddListener(SubmitName);
             }
         }
         
         private void OnEnable()
         {
+            if (saveStatus) saveStatus.text = "";
             if (SaveManager.Instance != null) SaveManager.Instance.OnGameSaved += RefreshSaveList;
             RefreshSaveList();
         }
@@ -88,7 +94,7 @@ namespace UI
             }
             
             // Сортируем ручные сохранения по времени (новые сначала)
-            manualSaves.Sort((a, b) => string.Compare(b.timestamp, a.timestamp));
+            // Keep the stable ordering from GetSaveGames, including saves made in the same second.
             
             // Показываем количество сохранений
             if (saveCountText != null)
@@ -152,9 +158,18 @@ namespace UI
             }
         }
         
+        private void SubmitName(string _) => CreateManualSave();
+
         private void CreateManualSave()
         {
-            if (SaveManager.Instance == null) return;
+            if (lastSaveFrame == Time.frameCount) return;
+            lastSaveFrame = Time.frameCount;
+            bool ru = NTO.Frontier.VillageJournal.Russian;
+            if (!SaveManager.Instance)
+            {
+                if (saveStatus) saveStatus.text = ru ? "Система сохранений недоступна" : "Saving unavailable";
+                return;
+            }
             
             string saveName = saveNameInput?.text;
             if (string.IsNullOrWhiteSpace(saveName))
@@ -162,7 +177,17 @@ namespace UI
                 saveName = $"{defaultSaveName} {DateTime.Now:HH-mm-ss}";
             }
             
-            SaveManager.Instance.CreateManualSave(saveName);
+            var result = SaveManager.Instance.TryCreateManualSave(saveName);
+            if (saveStatus) saveStatus.text = result.Success
+                ? (ru ? "Сохранено" : "Saved")
+                : (ru ? "Ошибка сохранения • " : "Save failed • ") + result.ErrorType;
+            if (!result.Success) return;
+            if (saveScroll)
+            {
+                Canvas.ForceUpdateCanvases();
+                saveScroll.StopMovement();
+                saveScroll.verticalNormalizedPosition = 1;
+            }
             
             // Очищаем поле ввода
             if (saveNameInput != null)
@@ -218,7 +243,10 @@ namespace UI
                 quickSaveButton.onClick.RemoveListener(QuickSave);
             
             if (saveNameInput != null)
+            {
                 saveNameInput.onEndEdit.RemoveListener(OnSaveNameChanged);
+                saveNameInput.onSubmit.RemoveListener(SubmitName);
+            }
         }
     }
 }

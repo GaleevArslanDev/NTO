@@ -45,6 +45,7 @@ namespace Gameplay.Systems
         [Header("UI")] public GameObject saveIndicator;
 
         private bool _restoring;
+        public bool IsRestoring => _restoring;
         private string SaveFolder => Path.Combine(Application.dataPath, "Saves");
         private string AutoSavePath => Path.Combine(SaveFolder, "autosave.json");
 
@@ -112,7 +113,7 @@ namespace Gameplay.Systems
 
         private IEnumerator LoadSaveAfterDelay(string saveName, float delay)
         {
-            yield return new WaitForSeconds(delay);
+            yield return new WaitForSecondsRealtime(delay);
 
             if (LoadGame(saveName))
             {
@@ -236,8 +237,8 @@ namespace Gameplay.Systems
                 _manualSaves.Add(Path.GetFileNameWithoutExtension(file));
             }
 
-            _manualSaves.Sort();
-            _manualSaves.Reverse(); // Новейшие сначала
+            // The label comes before the timestamp in manual filenames.
+            _manualSaves = _manualSaves.OrderByDescending(name => File.GetLastWriteTimeUtc(GetSaveFilePath(name))).ToList();
         }
 
         public void QuickSave()
@@ -311,7 +312,7 @@ namespace Gameplay.Systems
                 if (saveName.StartsWith("manual_"))
                 {
                     LoadSaveList();
-                    CleanupOldSaves();
+                    CleanupOldSaves(saveName);
                 }
                 OnGameSaved?.Invoke();
             }
@@ -382,7 +383,7 @@ namespace Gameplay.Systems
                 }
             }
 
-            // Ручные сохранения
+            LoadSaveList();
             foreach (var saveName in _manualSaves)
             {
                 var info = GetSaveGameInfo(saveName);
@@ -419,18 +420,42 @@ namespace Gameplay.Systems
             }
         }
 
-        public void CreateManualSave(string saveName)
+        public void CreateManualSave(string saveName) => TryCreateManualSave(saveName);
+
+        public SaveOperationResult TryCreateManualSave(string label)
         {
-            if (enableScreenshots)
+            SaveOperationResult result;
+            string name;
+            try
             {
-                StartCoroutine(CreateManualSaveWithScreenshot(saveName));
+                label = (label ?? "").Trim();
+                name = FormatManualSaveName(label);
+                for (int i = 2; SaveExists(name); i++)
+                    name = FormatManualSaveName($"{label} ({i})");
+
+                // Commit first. Capturing a preview must never block saving in a paused frame.
+                result = SaveGameData(CreateSaveData(name), name);
             }
-            else
+            catch (Exception ex)
             {
-                var formattedName = FormatManualSaveName(saveName);
-                SaveGame(formattedName);
+                result = SaveOperationResult.FromError(ex.Message, SaveErrorHandler.GetErrorTypeFromException(ex), ex);
+                result.LogResult();
+                return result;
+            }
+            result.LogResult();
+            if (!result.Success) return result;
+            try
+            {
+                LoadSaveList();
+                CleanupOldSaves(name);
                 ShowSaveIndicator();
+                if (enableScreenshots && isActiveAndEnabled)
+                    StartCoroutine(AttachManualPreview(name, File.GetLastWriteTimeUtc(result.FilePath)));
             }
+            catch (Exception ex) { Debug.LogWarning($"Manual save created, post-processing failed: {ex.Message}"); }
+            try { OnGameSaved?.Invoke(); }
+            catch (Exception ex) { Debug.LogException(ex); }
+            return result;
         }
 
         private string FormatManualSaveName(string saveName)
@@ -445,46 +470,24 @@ namespace Gameplay.Systems
                 : $"manual_{saveName}_{timestamp}";
         }
 
-        private IEnumerator CreateManualSaveWithScreenshot(string saveName)
+        private IEnumerator AttachManualPreview(string name, DateTime written)
         {
-            var formattedName = FormatManualSaveName(saveName);
-
-            // Показываем индикатор загрузки
-            if (saveIndicator != null)
-                saveIndicator.SetActive(true);
-
-            // Делаем скриншот
-            Texture2D screenshot = null;
-            yield return StartCoroutine(TakeScreenshotCoroutine(formattedName, tex => screenshot = tex));
-
-            // Создаем данные сохранения
-            var saveData = CreateSaveData(formattedName);
-
-            // Добавляем скриншот если удалось сделать
-            if (screenshot != null)
-            {
-                saveData.screenshotData = SaveScreenshotToBase64(screenshot);
-            }
-
-            // Сохраняем игру
-            var result = SaveGameData(saveData, formattedName);
-            result.LogResult();
-            if (!result.Success)
-            {
-                HideSaveIndicator();
+            Texture2D texture = null;
+            yield return TakeScreenshotCoroutine(name, image => texture = image);
+            if (!texture) yield break;
+            var preview = SaveScreenshotToBase64(texture);
+            var path = GetSaveFilePath(name);
+            if (string.IsNullOrEmpty(preview) || !File.Exists(path) || File.GetLastWriteTimeUtc(path) != written)
                 yield break;
-            }
-
-            // Показываем результат
-            ShowSaveIndicator();
-
-            // Обновляем список сохранений
-            LoadSaveList();
-            CleanupOldSaves();
-            OnGameSaved?.Invoke();
+            // Re-read the committed snapshot. Never capture a later gameplay state.
+            if (!LoadGameData(name, out var saved).Success) yield break;
+            saved.screenshotData = preview;
+            if (SaveGameData(saved, name, false).Success) OnPreviewReady?.Invoke(name,preview);
         }
 
-        private SaveOperationResult SaveGameData(GameSaveData saveData, string saveName)
+        public event Action<string,string> OnPreviewReady;
+
+        private SaveOperationResult SaveGameData(GameSaveData saveData, string saveName, bool makeBackup = true)
         {
             try
             {
@@ -499,7 +502,7 @@ namespace Gameplay.Systems
                 }
 
                 // Создаем бэкап если файл уже существует
-                if (backupSaves && File.Exists(filePath))
+                if (makeBackup && backupSaves && File.Exists(filePath))
                 {
                     CreateBackup(filePath);
                 }
@@ -747,18 +750,13 @@ namespace Gameplay.Systems
             }
         }
 
-        private void CleanupOldSaves()
+        private void CleanupOldSaves(string newest)
         {
-            var manualSaves = _manualSaves.Where(s => s.StartsWith("manual_")).ToList();
-            if (manualSaves.Count > maxManualSaves)
-            {
-                for (int i = maxManualSaves; i < manualSaves.Count; i++)
-                {
-                    DeleteSave(manualSaves[i]);
-                }
-            }
+            if (maxManualSaves < 1) return;
+            var excess = _manualSaves.Where(n => n != newest).Skip(maxManualSaves - 1).ToArray();
+            foreach (var name in excess) DeleteSave(name);
         }
-        
+
         private StorySaveData CreateStorySaveData()
         {
             if (StoryManager.Instance != null)
@@ -920,6 +918,7 @@ namespace Gameplay.Systems
                             npcSaveData.currentDialogueIndex = reactiveData.currentDialogueIndex;
                             npcSaveData.canCall = reactiveData.canCall;
                             npcSaveData.lastCallTime = reactiveData.lastCallTime;
+                            npcSaveData.cooldownLeft = reactiveData.cooldownLeft;
                         }
 
                         npcSaveData.relationships.FromDictionary(npcInteraction.npcData.Relationships);
@@ -1072,7 +1071,7 @@ namespace Gameplay.Systems
 
         private QuestSaveData CreateQuestSaveData()
         {
-            var questData = new QuestSaveData();
+            var questData = new QuestSaveData { journal = NTO.Frontier.VillageJournal.Current };
             var questSystem = QuestSystem.Instance;
             var playerData = PlayerData.Instance;
 
@@ -1386,6 +1385,10 @@ namespace Gameplay.Systems
                 {
                     // Восстанавливаем данные поведения
                     npcBehaviour.ApplySaveData(npcSaveData.behaviourData);
+                    var speaker = npcBehaviour.GetComponent<NpcInteraction>();
+                    if (speaker && speaker.npcData != null && PlayerData.Instance)
+                        speaker.npcData.SetRelationship(PlayerData.Instance.playerID,
+                            PlayerData.Instance.GetRelationshipWithNpc(npcSaveData.npcID));
 
                     // Восстанавливаем реактивные диалоги
                     var reactiveTrigger = npcBehaviour.GetComponent<ReactiveDialogueTrigger>();
@@ -1395,6 +1398,7 @@ namespace Gameplay.Systems
                         {
                             currentDialogueIndex = npcSaveData.currentDialogueIndex,
                             canCall = npcSaveData.canCall,
+                            cooldownLeft = npcSaveData.cooldownLeft,
                             lastCallTime = npcSaveData.lastCallTime
                         };
                         reactiveTrigger.ApplySaveData(reactiveData);

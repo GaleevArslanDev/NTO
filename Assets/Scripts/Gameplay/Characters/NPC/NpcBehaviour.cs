@@ -59,7 +59,7 @@ namespace Gameplay.Characters.NPC
 
             // Настройка NPCInteraction из NPCDataConfig
             if (npcDataConfig == null || _interaction == null) return;
-            _interaction.npcData = CreateRuntimeNpcData();
+            _interaction.npcData ??= CreateRuntimeNpcData();
             _interaction.dialogueTrees = npcDataConfig.dialogueTrees;
             _interaction.portrait = npcDataConfig.portrait;
             _interaction.defaultVoice = npcDataConfig.defaultVoice;

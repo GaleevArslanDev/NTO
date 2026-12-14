@@ -3,6 +3,7 @@ using Core;
 using Gameplay.Characters.NPC;
 using TMPro;
 using UI;
+using NTO.Frontier;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,8 +17,13 @@ namespace Gameplay.Dialogue
         [SerializeField] private GameObject dialoguePanel;
         [SerializeField] private TextMeshProUGUI npcNameText;
         [SerializeField] private TextMeshProUGUI dialogueText;
-        [SerializeField] private Transform optionsContainer;
-        [SerializeField] private GameObject optionButtonPrefab;
+        [SerializeField] private Button[] responses;
+        [SerializeField] private TMP_Text bondText;
+        [SerializeField] private TMP_Text outcomes;
+        [SerializeField] private float choiceDelay = .24f;
+        private DialogueOption[] choices;
+        private float acceptAfter;
+        private Coroutine fade;
         [SerializeField] private Image npcPortrait;
         [SerializeField] private Image emotionIcon;
     
@@ -52,6 +58,11 @@ namespace Gameplay.Dialogue
                 Destroy(gameObject);
             }
         
+            for(int i=0;i<responses.Length;i++)
+            {
+                int slot = i;
+                responses[i].onClick.AddListener(() => SelectResponse(slot));
+            }
             _canvasGroup = dialoguePanel.GetComponent<CanvasGroup>();
 
             
@@ -85,7 +96,8 @@ namespace Gameplay.Dialogue
         public void ShowDialogue()
         {
             dialoguePanel.SetActive(true);
-            StartCoroutine(FadeIn());
+            if (fade != null) StopCoroutine(fade);
+            fade = StartCoroutine(FadeIn());
     
             // Используем UIManager
             if (UIManager.Instance != null)
@@ -94,7 +106,10 @@ namespace Gameplay.Dialogue
 
         public void HideDialogue()
         {
-            StartCoroutine(FadeOut());
+            if (fade != null) StopCoroutine(fade);
+            if (_typingCoroutine != null) StopCoroutine(_typingCoroutine);
+            _isTyping = false;
+            fade = StartCoroutine(FadeOut());
     
             // Используем UIManager
             if (UIManager.Instance != null)
@@ -107,7 +122,7 @@ namespace Gameplay.Dialogue
             _canvasGroup.alpha = 0;
             while (_canvasGroup.alpha < 1)
             {
-                _canvasGroup.alpha += Time.deltaTime / fadeDuration;
+                _canvasGroup.alpha += Time.unscaledDeltaTime / fadeDuration;
                 yield return null;
             }
         }
@@ -118,7 +133,7 @@ namespace Gameplay.Dialogue
             {
                 while (_canvasGroup.alpha > 0)
                 {
-                    _canvasGroup.alpha -= Time.deltaTime / fadeDuration;
+                    _canvasGroup.alpha -= Time.unscaledDeltaTime / fadeDuration;
                     yield return null;
                 }
             }
@@ -160,15 +175,12 @@ namespace Gameplay.Dialogue
             foreach (var c in text)
             {
                 dialogueText.text += c;
-                yield return new WaitForSeconds(actualSpeed);
+                yield return new WaitForSecondsRealtime(actualSpeed);
             }
     
-            _isTyping = false;
-    
-            // Включаем состояние ожидания ответа после завершения печати текста NPC
-            SetNpcWaitingForResponse(true);
+            Ready();
         }
-        
+
         private void SetNpcWaitingForResponse(bool waiting)
         {
             if (DialogueManager.Instance == null || 
@@ -186,7 +198,7 @@ namespace Gameplay.Dialogue
             {
                 dialogueText.text = DialogueManager.Instance.CurrentNode.GetLocalizedText();
             }
-            _isTyping = false;
+            Ready();
         }
         
         private void SetEmotionIcon(Emotion emotion)
@@ -208,117 +220,79 @@ namespace Gameplay.Dialogue
             emotionIcon.gameObject.SetActive(icon != null);
         }
     
+        private void Ready()
+        {
+            _isTyping = false;
+            acceptAfter = Time.unscaledTime + choiceDelay;
+            SetNpcWaitingForResponse(true);
+        }
+
         private void UpdateOptions()
         {
-            foreach (Transform child in optionsContainer)
+            var dm = DialogueManager.Instance;
+            choices = dm.GetCurrentOptions();
+            for(int i=0;i<responses.Length;i++)
             {
-                Destroy(child.gameObject);
-            }
-        
-            var options = DialogueManager.Instance.GetCurrentOptions();
-        
-            if (options.Length == 0)
-            {
-                CreateExitOption();
-            }
-            else
-            {
-                for (var i = 0; i < options.Length; i++)
+                var button = responses[i];
+                bool visible = i < Mathf.Max(1,choices.Length);
+                button.gameObject.SetActive(visible);
+                if (!visible) continue;
+                button.interactable = false;
+                var text = button.GetComponentInChildren<TMP_Text>(true);
+                if (choices.Length == 0) text.text = VillageJournal.Text("say-goodbye");
+                else
                 {
-                    CreateOptionButton(options[i], i);
+                    var opt = choices[i];
+                    var bonus = !string.IsNullOrEmpty(opt.requiredTech);
+                    text.text = $"<color=#74E8DA>{i+1:00}</color>   " +
+                        (bonus ? "<color=#FFD583>"+VillageJournal.Text("v_tech")+"</color>   " : "") + opt.GetLocalizedText();
                 }
             }
-        }
-    
-        private void CreateOptionButton(DialogueOption option, int index)
-        {
-            if (optionButtonPrefab == null) return;
-    
-            var buttonObj = Instantiate(optionButtonPrefab, optionsContainer);
-            var button = buttonObj.GetComponent<Button>();
-            var buttonText = buttonObj.GetComponentInChildren<TextMeshProUGUI>();
-    
-            if (buttonText != null)
-                buttonText.text = option.GetLocalizedText(); // Используем локализованный текст
-    
-            SetupOptionColor(button, option);
-    
-            button.onClick.AddListener(() => OnOptionSelected(option));
-    
-            SetupButtonNavigation(button, index);
-        }
-    
-        private void CreateExitOption()
-        {
-            if (optionButtonPrefab == null) return;
-        
-            var buttonObj = Instantiate(optionButtonPrefab, optionsContainer);
-            var button = buttonObj.GetComponent<Button>();
-            var buttonText = buttonObj.GetComponentInChildren<TextMeshProUGUI>();
-        
-            if (buttonText != null)
-                buttonText.text = LocalizationManager.LocalizationManager.Instance.GetString("say-goodbye");
-            button.onClick.AddListener(() => DialogueManager.Instance.EndDialogue());
-        }
-    
-        private void SetupOptionColor(Button button, DialogueOption option)
-        {
-            if (button == null) return;
-        
-            var colors = button.colors;
-
-            colors.normalColor = option.relationshipChange switch
+            var book = VillageJournal.Current;
+            if (book == null || !dm.CurrentNpc) return;
+            var bond = book.For(dm.CurrentNpc.npcData.npcID);
+            var labels = VillageJournal.Text("v_stats").Split('·');
+            bondText.text = $"{labels[0].Trim()} {bond.sympathy:+0;-0;0}     {labels[1].Trim()} {bond.trust:+0;-0;0}"+
+                $"\n{labels[2].Trim()} {bond.respect:+0;-0;0}     {labels[3].Trim()} {bond.mood:+0;-0;0}";
+            outcomes.text = "";
+            var last = dm.LastChoice;
+            if (last == null || last.effects == null) return;
+            foreach (var effect in last.effects)
             {
-                > 0 => new Color(0.62f, 1f, 0.84f, 1f),
-                < 0 => new Color(1f, 0.64f, 0.62f, 1f),
-                _ => new Color(0.86f, 0.93f, 1f, 1f)
-            };
-
-            button.colors = colors;
-        }
-    
-        private void SetupButtonNavigation(Button button, int index)
-        {
-            if (button == null) return;
-        
-            var navigation = button.navigation;
-            navigation.mode = Navigation.Mode.Explicit;
-        
-            if (index > 0)
-            {
-                navigation.selectOnUp = optionsContainer.GetChild(index - 1).GetComponent<Button>();
+                var hex = effect.overall < 0 ? "FF9867" : "79EACA";
+                outcomes.text += $"<color=#{hex}>{VillageJournal.Text("v_name_"+effect.npc)} {effect.overall:+0;-0;0}</color>    ";
             }
-            if (index < optionsContainer.childCount - 1)
-            {
-                navigation.selectOnDown = optionsContainer.GetChild(index + 1).GetComponent<Button>();
-            }
-        
-            button.navigation = navigation;
         }
-    
-        private void OnOptionSelected(DialogueOption option)
+
+        private void SelectResponse(int index)
         {
-            if (_isTyping) return;
-    
-            // Выключаем состояние ожидания перед выбором опции
+            var dm = DialogueManager.Instance;
+            if (!dm || !dm.IsInDialogue || _isTyping || Time.unscaledTime < acceptAfter || choices == null) return;
+            if (choices.Length == 0) { dm.EndDialogue(); return; }
+            if (index >= choices.Length) return;
             SetNpcWaitingForResponse(false);
-    
-            DialogueManager.Instance.SelectOption(option);
+            dm.SelectOption(choices[index]);
         }
-    
+
         private void Update()
         {
-            if (Input.GetMouseButtonDown(0) && _isTyping)
+            var dm = DialogueManager.Instance;
+            if (!dm || !dm.IsInDialogue) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) { dm.EndDialogue(); return; }
+            if (_isTyping)
             {
-                SkipTyping();
+                if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.Space)) SkipTyping();
+                return;
             }
-        
-            if (Input.GetKeyDown(KeyCode.Escape) && DialogueManager.Instance.IsInDialogue)
+            if (Time.unscaledTime < acceptAfter || choices == null) return;
+            for (int i=0;i<responses.Length;i++)
             {
-                DialogueManager.Instance.EndDialogue();
+                if (!responses[i].gameObject.activeSelf) continue;
+                if (!responses[i].interactable && !Input.GetMouseButton(0)) responses[i].interactable = true;
+                if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))) { SelectResponse(i); return; }
             }
         }
-    
+
         private void OnDestroy()
         {
             if (DialogueManager.Instance == null) return;

@@ -156,7 +156,7 @@ namespace Data.Game
         // Reactive Dialogue
         public int currentDialogueIndex;
         public bool canCall = true;
-        public float lastCallTime;
+        public float lastCallTime, cooldownLeft;
     
         // Behaviour Data
         public NpcBehaviourSaveData behaviourData;
@@ -222,6 +222,7 @@ namespace Data.Game
     [System.Serializable]
     public class QuestSaveData
     {
+        public NTO.Frontier.VillageJournal journal;
         public List<string> activeQuests = new List<string>();
         public List<string> completedQuests = new List<string>();
         public StringQuestProgressDictionary questProgress = new StringQuestProgressDictionary();

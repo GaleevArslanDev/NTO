@@ -38,6 +38,25 @@ namespace UI
                 deleteButton.onClick.AddListener(OnDeleteClicked);
         }
         
+        private void OnEnable()
+        {
+            if (SaveManager.Instance) SaveManager.Instance.OnPreviewReady += PreviewReady;
+        }
+
+        private void OnDisable()
+        {
+            if (SaveManager.Instance) SaveManager.Instance.OnPreviewReady -= PreviewReady;
+        }
+
+        private void PreviewReady(string name, string preview)
+        {
+            if (_saveInfo == null || _saveInfo.saveName != name || !screenshotImage) return;
+            if (_preview) Destroy(_preview);
+            _preview = SaveManager.Instance.LoadScreenshotFromBase64(preview);
+            screenshotImage.texture = _preview;
+            screenshotImage.gameObject.SetActive(_preview != null);
+        }
+
         private void UpdateUI()
         {
             if (_saveInfo == null) return;

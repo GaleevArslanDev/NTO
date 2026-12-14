@@ -40,11 +40,23 @@ namespace Gameplay.Dialogue
     }
 
     [System.Serializable]
+    public class SocialEffect
+    {
+        [Tooltip("1 Gork, 2 Brook, 3 Zol, 4 Lip")] public int npc;
+        public int overall, sympathy, trust, respect, mood;
+    }
+
+    [System.Serializable]
     public class DialogueOption
     {
         [Tooltip("Ключ локализации для текста опции")]
         public string localizationKey;
         public string nextNodeID;
+        public string requiredTech;
+        public SocialEffect[] effects = new SocialEffect[0];
+        public ItemType promiseResource;
+        public int promiseAmount;
+        public float promiseSeconds;
         public int relationshipChange;
         public string memoryToAdd;
         public string questToStart;

@@ -15,11 +15,55 @@ namespace UI
         [Header("Database")]
         [SerializeField] private ItemDatabase itemDatabase;
     
+        [SerializeField] private TMPro.TMP_Text pickupText;
+        [SerializeField, Min(.4f)] private float pickupSeconds = 2.2f;
+        private readonly Dictionary<ItemType, int> gains = new Dictionary<ItemType, int>();
+        private float remaining;
+        [SerializeField] private InventorySlotUI[] resourceSlots;
+        private bool HasSceneSlots => resourceSlots != null && resourceSlots.Length > 0;
+
+        private void ResetDisplay()
+        {
+            gains.Clear();
+            if (pickupText) pickupText.text = "";
+            remaining = 0;
+            InitializeUI();
+        }
+
+        private void ShowGain(ItemType type, int amount)
+        {
+            if (!pickupText) return;
+            gains.TryGetValue(type, out int previous);
+            gains[type] = previous + amount;
+            remaining = pickupSeconds;
+            pickupText.alpha = 1;
+            var text = new System.Text.StringBuilder();
+            foreach (var gain in gains)
+            {
+                if (text.Length > 0) text.Append("    ");
+                text.Append(NTO.Frontier.VillageJournal.Text(gain.Key.ToString()));
+                text.Append(" <color=#80FFDC>+").Append(gain.Value).Append("</color>");
+            }
+            pickupText.text = text.ToString();
+        }
+
+        private void Update()
+        {
+            if (!pickupText || remaining <= 0) return;
+            remaining -= Time.deltaTime;
+            pickupText.alpha = Mathf.Clamp01(remaining / .35f);
+            if (remaining > 0) return;
+            gains.Clear();
+            pickupText.text = "";
+        }
+
         private Dictionary<ItemType, InventorySlotUI> _slotUIs = new();
 
         private void Start()
         {
             Inventory.Instance.OnInventoryChanged += UpdateItemDisplay;
+            Inventory.Instance.Received += ShowGain;
+            Inventory.Instance.Cleared += ResetDisplay;
         
             InitializeUI();
         }
@@ -27,11 +71,27 @@ namespace UI
         private void OnDestroy()
         {
             if (Inventory.Instance != null)
+            {
                 Inventory.Instance.OnInventoryChanged -= UpdateItemDisplay;
+                Inventory.Instance.Received -= ShowGain;
+                Inventory.Instance.Cleared -= ResetDisplay;
+            }
         }
     
         private void InitializeUI()
         {
+            if (HasSceneSlots)
+            {
+                _slotUIs.Clear();
+                foreach (var slot in resourceSlots)
+                {
+                    if (!slot) continue;
+                    _slotUIs[slot.Resource] = slot;
+                    UpdateItemDisplay(slot.Resource, Inventory.Instance.GetItemCount(slot.Resource));
+                }
+                return;
+            }
+
             foreach (Transform child in itemsContainer)
             {
                 Destroy(child.gameObject);
@@ -47,6 +107,14 @@ namespace UI
     
         private void UpdateItemDisplay(ItemType itemType, int count)
         {
+            if (HasSceneSlots)
+            {
+                if (!_slotUIs.TryGetValue(itemType, out var slot)) return;
+                slot.UpdateCount(count);
+                slot.gameObject.SetActive(count > 0);
+                return;
+            }
+
             if (_slotUIs.ContainsKey(itemType))
             {
                 if (count <= 0)

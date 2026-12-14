@@ -19,40 +19,125 @@ MonoBehaviour:
     playerOptions:
     - localizationKey: dialogue_zol_5_option_a
       nextNodeID: answer1
-      relationshipChange: 10
-      memoryToAdd: 
-      questToStart: 
-      requiredItems: 
+      requiredTech: ""
+      promiseResource: 1
+      promiseAmount: 0
+      promiseSeconds: 600
+      effects:
+      - npc: 3
+        overall: 6
+        sympathy: 6
+        trust: 2
+        respect: 2
+        mood: 5
+      - npc: 2
+        overall: -3
+        sympathy: -2
+        trust: -1
+        respect: -1
+        mood: -4
+      relationshipChange: 0
       conditions: []
       setFlags: []
-      personalityPreference:
-        preferredTrait: 0
-        dislikedTrait: 0
-        preferredOpenness: 0
-        preferredFriendliness: 0
-        preferredAmbition: 0
       isExitOption: 0
     - localizationKey: dialogue_zol_5_option_b
       nextNodeID: answer2
-      relationshipChange: -10
-      memoryToAdd: 
-      questToStart: 
-      requiredItems: 
+      requiredTech: ""
+      promiseResource: 1
+      promiseAmount: 0
+      promiseSeconds: 600
+      effects:
+      - npc: 3
+        overall: -2
+        sympathy: -3
+        trust: 1
+        respect: 2
+        mood: -3
+      - npc: 2
+        overall: 6
+        sympathy: 5
+        trust: 3
+        respect: 3
+        mood: 4
+      relationshipChange: 0
       conditions: []
       setFlags: []
-      personalityPreference:
-        preferredTrait: 0
-        dislikedTrait: 0
-        preferredOpenness: 0
-        preferredFriendliness: 0
-        preferredAmbition: 0
+      isExitOption: 0
+    - localizationKey: dialogue_zol_5_option_c
+      nextNodeID: answer3
+      requiredTech: ""
+      promiseResource: 1
+      promiseAmount: 0
+      promiseSeconds: 600
+      effects:
+      - npc: 3
+        overall: 1
+        sympathy: 1
+        trust: 2
+        respect: 1
+        mood: 0
+      - npc: 1
+        overall: 4
+        sympathy: 2
+        trust: 3
+        respect: 4
+        mood: 3
+      relationshipChange: 0
+      conditions: []
+      setFlags: []
+      isExitOption: 0
+    - localizationKey: dialogue_zol_5_option_d
+      nextNodeID: answer4
+      requiredTech: ""
+      promiseResource: 1
+      promiseAmount: 3
+      promiseSeconds: 600
+      effects:
+      - npc: 3
+        overall: 1
+        sympathy: 2
+        trust: 0
+        respect: 0
+        mood: 2
+      relationshipChange: 0
+      conditions: []
+      setFlags: []
+      isExitOption: 0
+    - localizationKey: dialogue_zol_5_option_e
+      nextNodeID: answer5
+      requiredTech: front_miners_1
+      promiseResource: 1
+      promiseAmount: 0
+      promiseSeconds: 600
+      effects:
+      - npc: 3
+        overall: 9
+        sympathy: 6
+        trust: 6
+        respect: 7
+        mood: 5
+      - npc: 2
+        overall: 4
+        sympathy: 3
+        trust: 3
+        respect: 3
+        mood: 2
+      - npc: 1
+        overall: 2
+        sympathy: 1
+        trust: 1
+        respect: 2
+        mood: 1
+      relationshipChange: 0
+      conditions: []
+      setFlags: []
       isExitOption: 0
     triggers: []
     conditions: []
     setFlags: []
     emotion: 0
     voiceLine: {fileID: 0}
-    typingSpeed: 0
+    typingSpeed: 0.022
   - nodeID: answer1
     localizationKey: dialogue_zol_5_reaction_a
     playerOptions: []
@@ -61,7 +146,7 @@ MonoBehaviour:
     setFlags: []
     emotion: 1
     voiceLine: {fileID: 0}
-    typingSpeed: 0
+    typingSpeed: 0.022
   - nodeID: answer2
     localizationKey: dialogue_zol_5_reaction_b
     playerOptions: []
@@ -70,7 +155,34 @@ MonoBehaviour:
     setFlags: []
     emotion: 2
     voiceLine: {fileID: 0}
-    typingSpeed: 0
+    typingSpeed: 0.022
+  - nodeID: answer3
+    localizationKey: dialogue_zol_5_reaction_c
+    playerOptions: []
+    triggers: []
+    conditions: []
+    setFlags: []
+    emotion: 0
+    voiceLine: {fileID: 0}
+    typingSpeed: 0.022
+  - nodeID: answer4
+    localizationKey: dialogue_zol_5_reaction_d
+    playerOptions: []
+    triggers: []
+    conditions: []
+    setFlags: []
+    emotion: 1
+    voiceLine: {fileID: 0}
+    typingSpeed: 0.022
+  - nodeID: answer5
+    localizationKey: dialogue_zol_5_reaction_e
+    playerOptions: []
+    triggers: []
+    conditions: []
+    setFlags: []
+    emotion: 1
+    voiceLine: {fileID: 0}
+    typingSpeed: 0.022
   globalConditions: []
   requiredFlags: []
   setFlagsOnStart: []

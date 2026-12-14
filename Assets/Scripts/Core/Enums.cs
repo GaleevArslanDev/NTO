@@ -119,7 +119,8 @@
         GatherResources,
         KillEnemies,
         UpgradeBuilding,
-        UnlockTech
+        UnlockTech,
+        KeepPromise
     }
 
     public enum AssistantMood

@@ -83,10 +83,7 @@ namespace Gameplay.Characters.NPC
                 callIcon.SetActive(false);
 
             // Запускаем корутину проверки вызовов если можем звать
-            if (_canCall)
-            {
-                StartCoroutine(CallCooldownRoutine());
-            }
+
         }
 
         private void SetupCallZoneCollider()
@@ -132,7 +129,7 @@ namespace Gameplay.Characters.NPC
 
         private void Update()
         {
-            if (!_canCall || _isCalling || _player == null) return;
+            if (!CanTalk || _isCalling || _player == null || Cursor.lockState != CursorLockMode.Locked) return;
 
             CheckForPlayerPassingBy();
         }
@@ -213,7 +210,7 @@ namespace Gameplay.Characters.NPC
                 return;
             }
     
-            if (!_canCall || _isCalling) return;
+            if (!_canCall || _isCalling || string.IsNullOrEmpty(GetCurrentDialogue())) return;
 
             if (AIAssistant.Instance != null)
                 AIAssistant.Instance.OnNpcCalling(_npcInteraction.GetNpcName());
@@ -254,20 +251,38 @@ namespace Gameplay.Characters.NPC
             var timer = 0f;
             var playerResponded = false;
 
-            while (_playerInCallZone && !playerResponded)
+            while (_isCalling && _playerInCallZone && !playerResponded)
             {
                 timer += Time.deltaTime;
                 yield return null;
             }
         }
 
+        public bool CanTalk => isActiveAndEnabled && (_isCalling || _canCall)
+            && !string.IsNullOrEmpty(GetCurrentDialogue())
+            && !(NTO.Frontier.VillageJournal.Current?.answered.Contains(GetCurrentDialogue()) ?? false)
+            && (!StoryManager.Instance || !StoryManager.Instance.IsInStoryMode())
+            && Gameplay.Dialogue.DialogueManager.Instance && !Gameplay.Dialogue.DialogueManager.Instance.IsInDialogue;
+
         public void TriggerDialogue()
         {
-            if (!_isCalling) return;
-
+            if (!CanTalk) return;
+            _npcInteraction.StartSpecificDialogue(GetCurrentDialogue());
+            if (!Gameplay.Dialogue.DialogueManager.Instance.IsInDialogue) return;
             OnPlayerResponded?.Invoke();
-            StartDialogue();
-            EndCalling();
+            if (_isCalling) EndCalling(false);
+            // Esc before a decision keeps the same question available.
+            _canCall = true;
+        }
+
+        public void CommitChoice(string tree)
+        {
+            if (tree != GetCurrentDialogue()) return;
+            _currentDialogueIndex++;
+            if (loopSequence && _currentDialogueIndex >= reactiveDialogueSequence.Length) _currentDialogueIndex = 0;
+            _canCall = false;
+            _lastCallTime = Time.time;
+            if (!string.IsNullOrEmpty(GetCurrentDialogue())) StartCoroutine(CallCooldownRoutine());
         }
 
         private void ShowCallIndicator()
@@ -305,19 +320,6 @@ namespace Gameplay.Characters.NPC
                 callText.gameObject.SetActive(false);
         }
 
-        private void StartDialogue()
-        {
-            if (_npcInteraction == null) return;
-            PlayCallingAnimation(false);
-
-            var dialogueTree = GetCurrentDialogue();
-            if (!string.IsNullOrEmpty(dialogueTree))
-            {
-                _npcInteraction.StartSpecificDialogue(dialogueTree);
-                AdvanceToNextDialogue();
-            }
-        }
-
         private void HandleIgnoredCall()
         {
             if (!getsOffendedWhenIgnored || relationshipPenalty == 0) return;
@@ -328,7 +330,7 @@ namespace Gameplay.Characters.NPC
                 var playerData = Data.Game.PlayerData.Instance;
                 if (playerData != null)
                 {
-                    playerData.ModifyRelationship(npcData.npcID, relationshipPenalty);
+                    NTO.Frontier.VillageJournal.Change(npcData.npcID, relationshipPenalty);
                     
                     if (RelationshipNotificationUI.Instance != null)
                     {
@@ -359,7 +361,7 @@ namespace Gameplay.Characters.NPC
             PlayCallingAnimation(false);
             PlaySadAnimation();
 
-            AdvanceToNextDialogue();
+
         }
         
         private void PlaySadAnimation()
@@ -370,10 +372,10 @@ namespace Gameplay.Characters.NPC
             }
         }
 
-        public void EndCalling()
+        public void EndCalling(bool cooldown = true)
         {
             _isCalling = false;
-            _currentDialogueIndex++;
+            PlayCallingAnimation(false);
 
             if (callIcon != null)
                 callIcon.SetActive(false);
@@ -382,8 +384,8 @@ namespace Gameplay.Characters.NPC
                 callText.gameObject.SetActive(false);
 
             OnStopCalling?.Invoke();
-
-            StartCoroutine(CallCooldownRoutine());
+            if (_callRoutine != null) StopCoroutine(_callRoutine);
+            if (cooldown) StartCoroutine(CallCooldownRoutine());
         }
 
         private IEnumerator CallCooldownRoutine()
@@ -430,29 +432,6 @@ namespace Gameplay.Characters.NPC
             return loopSequence ? reactiveDialogueSequence[0] : null;
         }
 
-        private void AdvanceToNextDialogue()
-        {
-            if (reactiveDialogueSequence == null || reactiveDialogueSequence.Length == 0)
-                return;
-
-            if (_currentDialogueIndex >= reactiveDialogueSequence.Length)
-            {
-                if (loopSequence)
-                {
-                    _currentDialogueIndex = 0;
-                }
-                else
-                {
-                    _currentDialogueIndex = reactiveDialogueSequence.Length - 1;
-                    if (!loopSequence)
-                    {
-                        _canCall = false;
-                        enabled = false;
-                    }
-                }
-            }
-        }
-
         // Публичные методы
         public void ForceCall(string specificDialogue = null)
         {
@@ -481,6 +460,19 @@ namespace Gameplay.Characters.NPC
             {
                 sphereCollider.radius = callRadius;
             }
+        }
+
+        public void ResumeConversations()
+        {
+            var book = NTO.Frontier.VillageJournal.Current;
+            while (book != null && !string.IsNullOrEmpty(GetCurrentDialogue()) &&
+                   book.answered.Contains(GetCurrentDialogue()))
+            {
+                if (_currentDialogueIndex >= reactiveDialogueSequence.Length) break;
+                _currentDialogueIndex++;
+            }
+            if (_lastCallTime <= 0 && !_isCalling)
+                _canCall = !string.IsNullOrEmpty(GetCurrentDialogue());
         }
 
         public void ResetDialogueSequence()
@@ -516,6 +508,7 @@ namespace Gameplay.Characters.NPC
             {
                 currentDialogueIndex = _currentDialogueIndex,
                 canCall = _canCall,
+                cooldownLeft = _canCall || _isCalling ? 0 : Mathf.Max(0,minCallCooldown - (Time.time-_lastCallTime)),
                 lastCallTime = _lastCallTime
             };
         }
@@ -524,82 +517,26 @@ namespace Gameplay.Characters.NPC
         {
             if (saveData == null) return;
             
-            Debug.Log("Applying save data for ReactiveDialogueTrigger");
-
-            _currentDialogueIndex = saveData.currentDialogueIndex;
-            _canCall = saveData.canCall;
-            _lastCallTime = saveData.lastCallTime;
-
-            if (reactiveDialogueSequence != null && reactiveDialogueSequence.Length > 0)
-            {
-                if (_currentDialogueIndex >= reactiveDialogueSequence.Length)
-                {
-                    if (loopSequence)
-                    {
-                        _currentDialogueIndex = 0;
-                        _canCall = true; // Гарантируем, что NPC может звать при loopSequence
-                    }
-                    else
-                    {
-                        _canCall = false;
-                    }
-                }
-                else
-                {
-                    _canCall = true;
-                }
-            }
-            else
-            {
-                Debug.LogWarning("ReactiveDialogueTrigger has no dialogue sequences");
-                // Если нет диалогов, отключаем вызовы
-                _canCall = false;
-                enabled = false;
-            }
-
-            // Сбрасываем состояние вызова
-            if (_callRoutine != null)
-            {
-                StopCoroutine(_callRoutine);
-                _callRoutine = null;
-            }
-
+            StopAllCoroutines();
             _isCalling = false;
-            
-            Debug.Log($"Loaded dialogue index: {_canCall}");
-
-            // Перезапускаем корутины если NPC может звать
-            if (_canCall)
+            _callRoutine = null;
+            if (callIcon) callIcon.SetActive(false);
+            if (callText) callText.gameObject.SetActive(false);
+            _currentDialogueIndex = Mathf.Max(0,saveData.currentDialogueIndex);
+            _lastCallTime = 0;
+            _canCall = !string.IsNullOrEmpty(GetCurrentDialogue());
+            if (_canCall && saveData.cooldownLeft > 0)
             {
-                Debug.Log("Restarting call cooldown");
-                // Пересчитываем время кулдауна с учетом времени загрузки
-                float timeSinceLastCall = Time.time - _lastCallTime;
-                if (timeSinceLastCall >= minCallCooldown)
-                {
-                    Debug.Log("Resetting call cooldown");
-                    // Кулдаун прошел, можно звать сразу
-                    StartCoroutine(CallCooldownRoutine());
-                }
-                else
-                {
-                    Debug.Log("Delaying call cooldown");
-                    // Ждем оставшееся время кулдауна
-                    float remainingCooldown = minCallCooldown - timeSinceLastCall;
-                    StartCoroutine(DelayedCallCooldownRoutine(remainingCooldown));
-                }
+                _canCall = false;
+                _lastCallTime = Time.time - minCallCooldown + saveData.cooldownLeft;
+                StartCoroutine(ResumeAfter(saveData.cooldownLeft));
             }
-
-            if (callIcon != null)
-                callIcon.SetActive(false);
-
-            Debug.Log($"Reactive dialogue loaded for {GetComponent<NpcInteraction>()?.GetNpcName()}: " +
-                      $"index={_currentDialogueIndex}, canCall={_canCall}, lastCall={_lastCallTime}");
         }
 
-        private IEnumerator DelayedCallCooldownRoutine(float delay)
+        private IEnumerator ResumeAfter(float seconds)
         {
-            yield return new WaitForSeconds(delay);
-            StartCoroutine(CallCooldownRoutine());
+            yield return new WaitForSeconds(seconds);
+            _canCall = true;
         }
     }
 
@@ -608,6 +545,6 @@ namespace Gameplay.Characters.NPC
     {
         public int currentDialogueIndex;
         public bool canCall;
-        public float lastCallTime;
+        public float lastCallTime, cooldownLeft;
     }
 }

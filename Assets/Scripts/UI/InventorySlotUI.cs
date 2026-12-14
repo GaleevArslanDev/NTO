@@ -10,17 +10,19 @@ namespace UI
         [Header("UI Elements")]
         [SerializeField] private Image itemIcon;
         [SerializeField] private TextMeshProUGUI countText;
+        [SerializeField] private TextMeshProUGUI countShadow;
         [SerializeField] private Image backgroundImage;
         [SerializeField] private GameObject emptyIcon;
     
-        private ItemType _itemType;
+        [SerializeField] private ItemType _itemType;
+        public ItemType Resource => _itemType;
     
         public void Initialize(ItemType type, Color color, int count, string itemName, Sprite icon)
         {
             _itemType = type;
         
             backgroundImage.color = color;
-            countText.text = count.ToString();
+            SetCountText(count);
         
             if (itemIcon != null)
             {
@@ -46,9 +48,16 @@ namespace UI
             }
         }
     
+        private void SetCountText(int count)
+        {
+            string value = count.ToString();
+            countText.text = value;
+            if (countShadow) countShadow.text = value;
+        }
+
         public void UpdateCount(int newCount)
         {
-            countText.text = newCount.ToString();
+            SetCountText(newCount);
         
             if (TryGetComponent<TooltipTrigger>(out var tooltip))
             {

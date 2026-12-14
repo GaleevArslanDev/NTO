@@ -28,6 +28,9 @@ namespace NTO.Frontier
         public Transform miningSocket, pulseSocket;
         public LineRenderer beam, hexagon;
         public ParticleSystem contact;
+        public MeshRenderer hotspot;
+        [Min(0)] public float surfaceOffset = .009f;
+        [Range(0,30)] public int precisionBurst = 9;
         public AudioSource motor;
         public Slider temperature;
         public Image fill;
@@ -53,6 +56,46 @@ namespace NTO.Frontier
         private bool scored, running;
         private Expedition State => world.state;
         private float Radius => radius * (1 + State.levels.focus * .12f);
+        private Vector3 miningTarget;
+
+        private void OnEnable() => Camera.onPreCull += BeforeCameraRender;
+
+        private void BeforeCameraRender(Camera camera)
+        {
+            if (running && camera == Camera.main)
+                DrawBeam(beam, miningSocket, miningTarget);
+        }
+
+        // Camera rays select targets only. Always sample the visible model's socket
+        // after camera movement, including the frame when a pulse first appears.
+        public static void DrawBeam(LineRenderer line, Transform socket, Vector3 target)
+        {
+            if (!line) return;
+            if (!socket || !socket.gameObject.activeInHierarchy)
+            {
+                line.enabled = false;
+                return;
+            }
+
+            Vector3 origin = socket.position;
+            Vector3 delta = target - origin;
+            float depth = Vector3.Dot(delta, socket.forward);
+            if (depth <= 0.001f)
+            {
+                // A close surface can be behind the socket. Never draw back into the camera.
+                line.enabled = false;
+                return;
+            }
+
+            line.useWorldSpace = true;
+            line.positionCount = 3;
+            line.SetPosition(0, origin);
+            // Keep the first few centimetres aligned with the model.
+            line.SetPosition(1, origin + socket.forward * Mathf.Min(.06f, depth * .15f));
+            line.SetPosition(2, target);
+            line.enabled = true;
+        }
+
         private void Awake()
         {
             if (!beam || !hexagon || !world || !miningSocket || beam == hexagon)
@@ -62,7 +105,7 @@ namespace NTO.Frontier
                 return;
             }
             beam.useWorldSpace = hexagon.useWorldSpace = true;
-            beam.positionCount = 2;
+            beam.positionCount = 3;
             hexagon.loop = true;
             hexagon.positionCount = 6;
             beam.enabled = hexagon.enabled = false;
@@ -107,9 +150,9 @@ namespace NTO.Frontier
                 if (!running)
                 {
                     if (motor) motor.Play();
-                    if (contact) contact.Play();
                     world.Emit(Cue.Drill, hit.point);
                 }
+                ShowContact(hit, cam, accurate && !scored);
                 if (accurate && !scored)
                 {
                     scored = true;
@@ -117,11 +160,9 @@ namespace NTO.Frontier
                     ttl = Mathf.Min(ttl,hitLifetime);
                     world.Emit(Cue.Critical, hit.point);
                 }
-                beam.SetPosition(0, miningSocket.position);
-                beam.SetPosition(1, hit.point);
+                miningTarget = hit.point;
                 beam.startColor = beam.endColor = accurate
                     ? Color.Lerp(miningColor, Color.white, .18f) : miningColor;
-                if (contact) contact.transform.position = hit.point;
                 if (motor)
                 {
                     motor.volume = .46f * Gameplay.Systems.SoundManager.EffectsLevel;
@@ -183,7 +224,7 @@ namespace NTO.Frontier
         {
             if (view && view.gameObject.activeSelf != (Cursor.lockState == CursorLockMode.Locked))
                 view.gameObject.SetActive(Cursor.lockState == CursorLockMode.Locked);
-            if (beam && beam.enabled) beam.SetPosition(0, miningSocket.position);
+
         }
 
         private void UpdateSpot(Camera cam, RaycastHit hit, float reach, float dt)
@@ -229,13 +270,37 @@ namespace NTO.Frontier
             hexagon.startColor = hexagon.endColor = c;
         }
 
+        private void ShowContact(RaycastHit hit, Camera cam, bool precisionHit)
+        {
+            // Keep the marker just clear of the surface, even at grazing angles.
+            var point = hit.point + hit.normal * surfaceOffset;
+            if (hotspot)
+            {
+                hotspot.transform.SetPositionAndRotation(point, cam.transform.rotation);
+                hotspot.enabled = true;
+            }
+            if (!contact) return;
+            contact.transform.SetPositionAndRotation(point, Quaternion.FromToRotation(Vector3.forward, hit.normal));
+            if (!running)
+            {
+                var main = contact.main;
+                var tint = Color.Lerp(item.data.particleColor, new Color(.54f,.41f,.32f), .38f);
+                tint.a = 1;
+                main.startColor = tint;
+                contact.Play();
+            }
+            if (precisionHit && precisionBurst > 0) contact.Emit(precisionBurst);
+        }
+
         private void SetRunning(bool value)
         {
-            beam.enabled = value;
+            if (value) DrawBeam(beam, miningSocket, miningTarget);
+            else beam.enabled = false;
+            if (!value && hotspot) hotspot.enabled = false;
             if (!value && running)
             {
                 if (motor) motor.Stop();
-                if (contact) contact.Stop();
+                if (contact) contact.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             running = value;
         }
@@ -257,6 +322,10 @@ namespace NTO.Frontier
             SetRunning(false);
         }
 
-        private void OnDisable() { if (world && beam && hexagon) Release(); }
+        private void OnDisable()
+        {
+            Camera.onPreCull -= BeforeCameraRender;
+            if (world && beam && hexagon) Release();
+        }
     }
 }

@@ -11,11 +11,14 @@ namespace Gameplay.Systems
     public sealed class QuestSystem : MonoBehaviour
     {
         public static QuestSystem Instance;
+        [NonSerialized] public NTO.Frontier.VillageJournal journal = new NTO.Frontier.VillageJournal();
 
         [Serializable]
         public class Quest
         {
             public string questId;
+            public string tech;
+            public int promisesRequired;
             [Tooltip("Ключ локализации для названия квеста")]
             public string titleLocalizationKey;
             [Tooltip("Ключ локализации для описания квеста")]
@@ -61,8 +64,10 @@ namespace Gameplay.Systems
                         // Логика для проверки улучшений зданий
                         return false;
                     case QuestType.UnlockTech:
-                        // Логика для проверки разблокированных технологий
-                        return false;
+                        return Gameplay.Characters.Player.PlayerProgression.Instance &&
+                            Gameplay.Characters.Player.PlayerProgression.Instance.IsTechUnlocked(tech);
+                    case QuestType.KeepPromise:
+                        return Instance && Instance.journal.delivered >= promisesRequired;
                     default:
                         return false;
                 }
@@ -136,6 +141,10 @@ namespace Gameplay.Systems
         public void Update()
         {
             // Авто-обновление квестов
+            if (Time.timeScale > 0 && Cursor.lockState == CursorLockMode.Locked &&
+                (!StoryManager.Instance || !StoryManager.Instance.IsInStoryMode()) &&
+                (!Gameplay.Dialogue.DialogueManager.Instance || !Gameplay.Dialogue.DialogueManager.Instance.IsInDialogue))
+                journal.Tick(Time.deltaTime);
             _questRefreshTimer -= Time.deltaTime;
             if (_questRefreshTimer <= 0)
             {
@@ -189,6 +198,29 @@ namespace Gameplay.Systems
                     isActive = false
                 });
             }
+            OfferJobs();
+        }
+
+        private void OfferJobs()
+        {
+            void Offer(string id, string after, string tech, int promises, ItemType reward, int count)
+            {
+                if (_activeQuests.Any(q => q.questId == id) || _completedQuests.Any(q => q.questId == id) ||
+                    _availableQuests.Any(q => q.questId == id) ||
+                    (after != null && !_completedQuests.Any(q => q.questId == after))) return;
+                _availableQuests.Add(new Quest {
+                    questId=id, titleLocalizationKey=id+"_title", descriptionLocalizationKey=id+"_desc",
+                    type=tech == null ? QuestType.KeepPromise : QuestType.UnlockTech,
+                    tech=tech, promisesRequired=promises,
+                    rewards=new List<ResourceCost> {new ResourceCost {type=reward, amount=count}}
+                });
+            }
+            Offer("lip_word",null,null,1,ItemType.Stone,8);
+            Offer("lip_neighbor","lip_word",null,3,ItemType.CrystalRed,3);
+            Offer("lip_farm","gather_wood_1","passive_wood",0,ItemType.Metal,8);
+            Offer("lip_miner","lip_farm","front_miners_1",0,ItemType.CrystalBlue,4);
+            Offer("lip_courier","lip_miner","front_couriers_1",0,ItemType.CrystalRed,5);
+            Offer("lip_cool","kill_beetles_1","front_cooling_1",0,ItemType.Wood,15);
         }
 
         public void AcceptQuest(string questId)
@@ -213,6 +245,7 @@ namespace Gameplay.Systems
             // Inventory changes can trigger a save or a UI callback.
             _activeQuests.Remove(quest);
             _completedQuests.Add(quest);
+            OfferJobs();
             foreach (var reward in quest.rewards)
             {
                 Inventory.Instance.AddItem(reward.type, reward.amount);
@@ -222,33 +255,14 @@ namespace Gameplay.Systems
             OnQuestsUpdated?.Invoke();
         }
 
-        private static bool IsQuestComplete(Quest quest)
-        {
-            switch (quest.type)
-            {
-                case QuestType.GatherResources:
-                {
-                    return quest.requirements.All(requirement =>
-                        Inventory.Instance.GetItemCount(requirement.type) >= requirement.amount);
-                }
-                case QuestType.KillEnemies:
-                    return quest.currentKills >= quest.requiredKills;
-                default:
-                    return false;
-            }
-        }
+        private static bool IsQuestComplete(Quest quest) => quest.CheckCompletion();
 
         private void CheckQuestProgress()
         {
-            // Создаем копию списка для безопасного перечисления
-            var activeQuestsCopy = new List<Quest>(_activeQuests);
-    
-            foreach (var quest in activeQuestsCopy)
+            for (int i = _activeQuests.Count - 1; i >= 0; i--)
             {
-                if (quest.type == QuestType.GatherResources && IsQuestComplete(quest))
-                {
-                    CompleteQuest(quest.questId);
-                }
+                var quest = _activeQuests[i];
+                if (quest.CheckCompletion()) CompleteQuest(quest.questId);
             }
         }
 
@@ -289,6 +303,7 @@ namespace Gameplay.Systems
         public void ApplySaveData(QuestSaveData saveData)
         {
             if (saveData == null) return;
+            journal = saveData.journal ?? new NTO.Frontier.VillageJournal();
             _activeQuests.Clear();
             _completedQuests.Clear();
             GenerateInitialQuests();
@@ -383,6 +398,7 @@ namespace Gameplay.Systems
 
         public void ResetQuests()
         {
+            journal = new NTO.Frontier.VillageJournal();
             _activeQuests.Clear();
             _completedQuests.Clear();
             _availableQuests.Clear();
@@ -397,6 +413,7 @@ namespace Gameplay.Systems
             foreach (var id in (oldCompletedQuests ?? new List<string>()).Distinct())
             {
                 if (_completedQuests.Any(q => q.questId == id)) continue;
+                OfferJobs();
                 var quest = FindQuestById(id);
                 quest.isCompleted = true;
                 quest.isActive = false;
@@ -405,6 +422,7 @@ namespace Gameplay.Systems
                 _availableQuests.RemoveAll(q => q.questId == id);
             }
 
+            OfferJobs();
             foreach (var id in (oldActiveQuests ?? new List<string>()).Distinct())
             {
                 if (_completedQuests.Any(q => q.questId == id) || _activeQuests.Any(q => q.questId == id))
@@ -427,7 +445,7 @@ namespace Gameplay.Systems
 
         public QuestSaveData GetQuestSaveData()
         {
-            var saveData = new QuestSaveData();
+            var saveData = new QuestSaveData { journal = journal };
 
             saveData.activeQuests = new List<string>(_activeQuests.Select(q => q.questId));
             saveData.completedQuests = new List<string>(_completedQuests.Select(q => q.questId));
@@ -457,6 +475,7 @@ namespace Gameplay.Systems
         public void ApplyQuestSaveData(QuestSaveData saveData) => ApplySaveData(saveData);
 
         public List<Quest> GetAvailableQuests() => new List<Quest>(_availableQuests);
+        public IReadOnlyList<Quest> ActiveQuests => _activeQuests;
         public List<Quest> GetActiveQuests() => new List<Quest>(_activeQuests);
         public List<Quest> GetCompletedQuests() => new List<Quest>(_completedQuests);
     }

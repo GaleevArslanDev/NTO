@@ -81,7 +81,7 @@ namespace Gameplay.Items
                 laserBeam.endColor = laserColor;
                 laserBeam.widthCurve = AnimationCurve.Constant(0f, 1f, 1f);
                 laserBeam.widthMultiplier = laserWidth;
-                laserBeam.positionCount = 2;
+                laserBeam.positionCount = 3;
                 laserBeam.enabled = false;
             }
 
@@ -95,6 +95,7 @@ namespace Gameplay.Items
         {
             if (!drill && NTO.Frontier.FrontierWorld.Instance)
                 drill=NTO.Frontier.FrontierWorld.Instance.drill;
+            if (laserBeam && laserBeam.enabled && Time.time >= pulseUntil) laserBeam.enabled = false;
             UpdateReloadIndicator();
             bool gameplay = Cursor.lockState == CursorLockMode.Locked && Time.timeScale > 0;
             if (drill && drill.isActiveAndEnabled)
@@ -188,67 +189,32 @@ namespace Gameplay.Items
             if (Camera.main == null) return;
             var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
 
-            ShowLaserBeam();
-    
-            if (Physics.Raycast(ray, out var hit, weaponRange, enemyLayer))
+            bool hasHit = Physics.Raycast(ray, out var hit, weaponRange, enemyLayer);
+            ShowLaserBeam(hasHit ? hit.point : ray.GetPoint(weaponRange));
+            if (hasHit)
             {
                 var enemy = hit.collider.GetComponent<Enemy>();
-                if (enemy != null)
-                {
-                    enemy.TakeDamage(weaponDamage, hit.point);
-                }
+                if (enemy != null) enemy.TakeDamage(weaponDamage, hit.point);
             }
         }
-    
-        private void LateUpdate()
+
+        private float pulseUntil;
+
+        private void OnDisable()
         {
-            if (laserBeam && laserBeam.enabled && drill && drill.pulseSocket)
-                laserBeam.SetPosition(0, drill.pulseSocket.position);
+            pulseUntil = 0;
+            if (laserBeam) laserBeam.enabled = false;
         }
 
-        private void ShowLaserBeam()
+        private void ShowLaserBeam(Vector3 target)
         {
-            if (laserBeam == null) return;
-        
-            StartCoroutine(LaserBeamRoutine());
+            if (!laserBeam || !drill || !drill.pulseSocket) return;
+            if (drill.beam) laserBeam.sharedMaterial = drill.beam.sharedMaterial;
+            // Sample all world-space vertices once. Turning afterwards leaves the pulse in place.
+            NTO.Frontier.Drill.DrawBeam(laserBeam, drill.pulseSocket, target);
+            pulseUntil = Time.time + laserDuration;
         }
-    
-        private IEnumerator LaserBeamRoutine()
-        {
-            if (drill && drill.beam) laserBeam.sharedMaterial = drill.beam.sharedMaterial;
-            laserBeam.useWorldSpace = true;
-            laserBeam.enabled = true;
-        
-            var elapsedTime = 0f;
-        
-            while (elapsedTime < laserDuration)
-            {
-                if (Camera.main != null)
-                {
-                    var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-                    var startPoint = drill && drill.pulseSocket ? drill.pulseSocket.position : transform.position;
-                    Vector3 endPoint;
 
-                    if (Physics.Raycast(ray, out var hit, weaponRange, enemyLayer))
-                    {
-                        endPoint = hit.point;
-                    }
-                    else
-                    {
-                        endPoint = ray.origin + ray.direction * weaponRange;
-                    }
-            
-                    laserBeam.SetPosition(0, startPoint);
-                    laserBeam.SetPosition(1, endPoint);
-                }
-
-                elapsedTime += Time.deltaTime;
-                yield return null;
-            }
-        
-            laserBeam.enabled = false;
-        }
-    
         public void UpdateStats(float damageMult, float miningSpeedMult, float collectionRangeMult, float weaponFireRateMult)
         {
             weaponDamage = _baseWeaponDamage * damageMult;

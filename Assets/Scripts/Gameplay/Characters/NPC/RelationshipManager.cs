@@ -33,7 +33,7 @@ namespace Gameplay.Characters.NPC
     
         public void RegisterNpc(NpcData npcData)
         {
-            _allNpcs.TryAdd(npcData.npcID, npcData);
+            _allNpcs[npcData.npcID] = npcData;
         }
     
         public void ModifyRelationship(int npcID, int targetNpcId, int change)
@@ -67,6 +67,8 @@ namespace Gameplay.Characters.NPC
                 return;
             }
     
+            if (!_worldTime) _worldTime = WorldTime.Instance;
+            if (!_worldTime) return;
             _allNpcs[npcID].AddMemory(memory, impact, "System", _worldTime.GetCurrentTimestamp());
             Debug.Log($"  Добавлена память для NPC {npcID}: '{memory}' (влияние: {impact})");
         }
@@ -91,6 +93,8 @@ namespace Gameplay.Characters.NPC
         {
             if (!_allNpcs.ContainsKey(npcID)) return;
         
+            if (!_worldTime) _worldTime = WorldTime.Instance;
+            if (!_worldTime) return;
             _allNpcs[npcID].AddMemory(memory, impact, source, _worldTime.GetCurrentTimestamp());
         }
     

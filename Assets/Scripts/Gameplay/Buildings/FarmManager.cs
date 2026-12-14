@@ -4,6 +4,7 @@ using System.Linq;
 using Core;
 using Gameplay.Items;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Gameplay.Buildings
 {
@@ -49,29 +50,43 @@ namespace Gameplay.Buildings
             }
         }
 
+        // ProgressionSystem persists across scenes, but its plot models do not.
+        private void OnEnable()
+        {
+            if (Instance != this) return;
+            SceneManager.sceneLoaded += BindScene;
+            BindScene(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= BindScene;
+        }
+
         private void Start()
         {
-            InitializeAllPlotVisuals();
             _productionCoroutine = StartCoroutine(ProductionRoutine());
         }
 
-        // Инициализация всех визуалов полей на сцене
-        private void InitializeAllPlotVisuals()
+        private void BindScene(Scene scene, LoadSceneMode mode)
         {
-            FarmPlotVisual[] plotVisuals = FindObjectsOfType<FarmPlotVisual>();
-            
-            foreach (var plotVisual in plotVisuals)
+            if (!scene.isLoaded) return;
+            if (mode == LoadSceneMode.Single)
             {
-                string plotId = plotVisual.GetPlotId();
-                _farmPlotVisuals[plotId] = plotVisual;
-                plotVisual.SetVisible(false);
-                
-                if (_farmPlots.ContainsKey(plotId) && _farmPlots[plotId].isActive)
-                {
-                    var plot = _farmPlots[plotId];
-                    plot.visual = plotVisual;
-                    UpdatePlotVisual(plot);
-                }
+                _farmPlotVisuals.Clear();
+                foreach (var plot in _farmPlots.Values) plot.visual = null;
+            }
+
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var visual in root.GetComponentsInChildren<FarmPlotVisual>(true))
+            {
+                visual.SetVisible(false);
+                var id = visual.GetPlotId();
+                if (string.IsNullOrEmpty(id)) continue;
+                _farmPlotVisuals[id] = visual;
+                if (!_farmPlots.TryGetValue(id, out var plot)) continue;
+                plot.visual = visual;
+                UpdatePlotVisual(plot);
             }
         }
 

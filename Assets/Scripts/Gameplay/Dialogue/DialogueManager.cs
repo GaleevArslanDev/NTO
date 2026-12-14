@@ -7,6 +7,7 @@ using Data.NPC;
 using Gameplay.Characters.NPC;
 using Gameplay.Systems;
 using UI;
+using NTO.Frontier;
 using UnityEngine;
 
 namespace Gameplay.Dialogue
@@ -63,9 +64,9 @@ namespace Gameplay.Dialogue
             DialogueTree treeToUse;
         
             // Если указано конкретное дерево, используем его
-            if (!string.IsNullOrEmpty(treeName) && _loadedTrees.TryGetValue(treeName, out var tree))
+            if (!string.IsNullOrEmpty(treeName))
             {
-                treeToUse = tree;
+                if (!_loadedTrees.TryGetValue(treeName, out treeToUse)) return false;
             }
             else
             {
@@ -73,8 +74,9 @@ namespace Gameplay.Dialogue
                 treeToUse = FindSuitableTree(npc);
             }
         
-            if (treeToUse == null) return false;
+            if (treeToUse == null || (VillageJournal.Current?.answered.Contains(treeToUse.treeName) ?? false)) return false;
         
+            LastChoice = null;
             _currentTree = treeToUse;
             IsInDialogue = true;
         
@@ -136,6 +138,14 @@ namespace Gameplay.Dialogue
             if (!IsInDialogue || _currentNpc == null) return;
         
             // Применяем последствия выбора
+            if (option == null || !GetCurrentOptions().Contains(option)) return;
+            if (option.effects != null && option.effects.Length > 0)
+            {
+                var journal = VillageJournal.Current;
+                if (journal == null || !journal.Choose(_currentTree.treeName, _currentNpc.npcData.npcID, option)) return;
+                _currentNpc.GetComponent<ReactiveDialogueTrigger>()?.CommitChoice(_currentTree.treeName);
+                LastChoice = option;
+            }
             ApplyOptionConsequences(option);
         
             // Переходим к следующему узлу или завершаем диалог
@@ -319,10 +329,11 @@ namespace Gameplay.Dialogue
                 return Array.Empty<DialogueOption>();
         
             return CurrentNode.playerOptions.Where(option => 
-                option != null && ConditionChecker.CheckConditions(option.conditions, _currentNpc.npcData)
+                option != null && VillageJournal.Available(option) && ConditionChecker.CheckConditions(option.conditions, _currentNpc.npcData)
             ).ToArray();
         }
 
+        public DialogueOption LastChoice { get; private set; }
         public bool IsInDialogue { get; private set; }
 
         public DialogueNode CurrentNode { get; private set; }

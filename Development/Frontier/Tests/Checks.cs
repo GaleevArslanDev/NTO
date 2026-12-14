@@ -11,8 +11,67 @@ class Checks
         Console.WriteLine("OK "+name);
     }
 
+    static void VillageChecks()
+    {
+        var journal = new VillageJournal();
+        var offer = new Gameplay.Dialogue.DialogueOption {
+            promiseAmount=6, promiseResource=ItemType.Wood, promiseSeconds=600,
+            effects=new[] {
+                new Gameplay.Dialogue.SocialEffect {npc=1,sympathy=4,trust=2,respect=3,mood=1},
+                new Gameplay.Dialogue.SocialEffect {npc=2,trust=-3}
+            }
+        };
+        Check(journal.Choose("GorkDialogue1",1,offer),"first dialogue");
+        Check(!journal.Choose("GorkDialogue1",1,offer) && journal.promises.Count==1,"one commitment per question");
+        Check(journal.For(1).sympathy==4 && journal.For(2).trust==-3,"different reactions");
+        Check(journal.promises[0].resource==ItemType.Wood && journal.promises[0].amount==6,"promised resources");
+        journal.Tick(0);
+        journal.Tick(20);
+        Check(journal.promises[0].seconds==580,"promise clock");
+        var save = new Data.Game.QuestSaveData { journal=journal };
+        Check(save.journal.For(1).respect==3 && save.journal.answered.Count==1,"journal snapshot fields");
+        var job=journal.promises[0];
+        Check(!journal.CanDeliver(job,5) && journal.CanDeliver(job,6),"promise stock");
+        journal.Tick(580);
+        Check(journal.expired==1 && journal.delivered==0 && !journal.CanDeliver(job,6),"promise expiry");
+        journal.Tick(20);
+        Check(journal.expired==1 && journal.For(1).trust==-5,"single timeout penalty");
+        offer.requiredTech="front_miners_1";
+        Check(!journal.Choose("GorkDialogue2",1,offer) && journal.answered.Count==1,"locked option");
+        journal.For(1).Add(120,-150,0,0);
+        Check(journal.For(1).sympathy==100 && journal.For(1).trust==-100,"relationship bounds");
+    }
+
+    static void SaveFileChecks()
+    {
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Static |
+            System.Reflection.BindingFlags.NonPublic;
+        var manager = typeof(Gameplay.Systems.SaveManager);
+        var write = manager.GetMethod("WriteAtomically", flags);
+        var hash = manager.GetMethod("HashJson", flags);
+        var verify = manager.GetMethod("ChecksumFromFile", flags);
+        var path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "NTO-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            foreach (var preview in new[]{"","dGVzdA=="})
+            {
+                string json = "{\"saveName\":\"manual_Тихий кратер_20261214_120000\",\"screenshotData\":\"" +
+                    preview + "\",\"checksum\":\"\"}";
+                var digest = (string)hash.Invoke(null,new object[]{json});
+                string pretty = json.Replace("\"checksum\":\"\"", "\n  \"checksum\": \"" + digest + "\"");
+                write.Invoke(null,new object[]{path,pretty});
+                string read = System.IO.File.ReadAllText(path);
+                Check(read == pretty && digest == (string)verify.Invoke(null,new object[]{read,digest}),
+                    preview.Length==0 ? "manual save without preview" : "manual save with preview");
+            }
+        }
+        finally { if (System.IO.File.Exists(path)) System.IO.File.Delete(path); }
+    }
+
     static void Main()
     {
+        SaveFileChecks();
+        VillageChecks();
         foreach (int fps in new[]{30,60,144})
         {
             var heat=new Thermal();
