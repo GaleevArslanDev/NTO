@@ -127,8 +127,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 3.4
-  m_fontSizeBase: 3.4
+  m_fontSize: 2.45
+  m_fontSizeBase: 2.45
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -185,8 +185,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   damageText: {fileID: 1077587970319977194}
-  floatSpeed: 2
-  scaleDuration: 0.3
+  floatSpeed: 0.53
+  scaleDuration: 0.085
   scaleCurve:
     serializedVersion: 2
     m_Curve:

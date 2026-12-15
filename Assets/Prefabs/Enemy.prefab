@@ -27,7 +27,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 51903544789718922}
-  m_LocalRotation: {x: -0, y: -0.20394541, z: 0, w: 0.9789823}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.0007, y: 0.0007, z: 1}
   m_ConstrainProportionsScale: 0
@@ -37,7 +37,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0.954}
+  m_AnchoredPosition: {x: 0, y: 1.16}
   m_SizeDelta: {x: 1920, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &159514179366279302
@@ -230,13 +230,13 @@ MonoBehaviour:
     m_DisabledTrigger: Disabled
   m_Interactable: 0
   m_TargetGraphic: {fileID: 0}
-  m_FillRect: {fileID: 6599148786790953094}
+  m_FillRect: {fileID: 0}
   m_HandleRect: {fileID: 0}
   m_Direction: 0
   m_MinValue: 0
   m_MaxValue: 1
   m_WholeNumbers: 0
-  m_Value: 0.448
+  m_Value: 1
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -348,7 +348,7 @@ RectTransform:
   m_Father: {fileID: 2741404156848976238}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -369,7 +369,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 8640351968185193865}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Script: {fileID: 11500000, guid: f26a99776ad19501a1507593aa07cab7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
@@ -408,6 +408,7 @@ GameObject:
   - component: {fileID: 1862050805195164746}
   - component: {fileID: 1911700740}
   - component: {fileID: 1911700741}
+  - component: {fileID: 1912240100}
   m_Layer: 3
   m_Name: Enemy
   m_TagString: Untagged
@@ -438,7 +439,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8715791122995347822}
-  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -4829013650795199629, guid: 6dfe32bb23161d35f9e48c6dfd697568, type: 3}
 --- !u!23 &1631949727566695318
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -459,7 +460,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: b5f4a80bd0e027140b7688d516edbdf0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -498,15 +499,15 @@ MonoBehaviour:
   healthBarCanvas: {fileID: 51903544789718922}
   healthSlider: {fileID: 1683547896259182225}
   healthFill: {fileID: 4904796178101405159}
-  fullHealthColor: {r: 1, g: 0.690196, b: 0.443137, a: 1}
-  lowHealthColor: {r: 1, g: 0.317647, b: 0.384314, a: 1}
+  fullHealthColor: {r: 1, g: 0.28, b: 0.28, a: 1}
+  lowHealthColor: {r: 1, g: 0.07, b: 0.17, a: 1}
   damageTextPrefab: {fileID: 6254727074301730687, guid: ef0318aaa2ed38f44993013153f6ec58, type: 3}
   damageTextSpawnPoint: {fileID: 0}
-  textFloatHeight: 2
-  textDuration: 1
+  textFloatHeight: 1.38
+  textDuration: 0.69
   enemyRenderer: {fileID: 1631949727566695318}
-  hitColor: {r: 1, g: 0, b: 0, a: 1}
-  hitFlashDuration: 0.2
+  hitColor: {r: 1, g: 0.3, b: 0.25, a: 1}
+  hitFlashDuration: 0.105
   hitParticlePrefab: {fileID: 0}
 --- !u!114 &4810345700410649807
 MonoBehaviour:
@@ -530,9 +531,9 @@ MonoBehaviour:
   emergenceTime: 1.5
   emergenceHeight: 2
   emergeEffect: {fileID: 2090661487910953883, guid: ebc00f5635502ef4284bd7ae21dc4189, type: 3}
-  attackSound: {fileID: 8300000, guid: 27861dbf4d466d34883161e0f28d7960, type: 3}
-  damageSound: {fileID: 8300000, guid: cfcb07e677303ed46a2f0089c944ba3f, type: 3}
-  deathSound: {fileID: 8300000, guid: ca880d2d72315b541ba7737f7c51fa7c, type: 3}
+  attackSound: {fileID: 8300000, guid: ca6e47fbf2152d787863a83b9954de51, type: 3}
+  damageSound: {fileID: 8300000, guid: d038d9fffc08ba59089a0c1de7a1db89, type: 3}
+  deathSound: {fileID: 8300000, guid: cae813d0dd3f208e4bcb10b5a7160e26, type: 3}
   chargeDamageMultiplier: 1.5
   chargeSpeedMultiplier: 1.5
   chargeCooldown: 5
@@ -551,8 +552,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   deathParticlePrefab: {fileID: 8712077412704552576, guid: 5b24fc6256b5e844d8b42d528ff2e580, type: 3}
   particleOffset: {x: 0, y: 0.5, z: 0}
---- !u!135 &4001869839144102441
-SphereCollider:
+--- !u!136 &4001869839144102441
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -570,8 +571,10 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Height: 1.42
+  m_Direction: 1
+  m_Radius: 0.49
+  m_Center: {x: 0, y: 0.21, z: 0.09}
 --- !u!195 &1862050805195164746
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -606,7 +609,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.68
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -615,7 +618,7 @@ AudioSource:
   Priority: 128
   DopplerLevel: 1
   MinDistance: 1
-  MaxDistance: 500
+  MaxDistance: 24
   Pan2D: 0
   rolloffMode: 0
   BypassEffects: 0
@@ -702,4 +705,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7ed33826f9df17bb5cb010800c73e50, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  emergence: {fileID: 8300000, guid: 68b8d2f6677d678429d2b69faeaef883, type: 3}
+  emergence: {fileID: 8300000, guid: ca2d499ac616a24dd11565e1ae97a32d, type: 3}
+--- !u!114 &1912240100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8715791122995347822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c2fc213246dabc5a2d1f7f48471e607, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  stride: 17
+  clawSwing: 8
+  tailSwing: 43
+  contactTime: 0.32
+  recovery: 0.36

@@ -19,6 +19,12 @@ namespace UI
         private Vector3 _initialScale;
         private Camera _camera;
 
+        private void LateUpdate()
+        {
+            if (!_camera) _camera=Camera.main;
+            if (_camera) transform.rotation=_camera.transform.rotation;
+        }
+
         private void Start()
         {
             _camera = Camera.main;
@@ -48,15 +54,10 @@ namespace UI
         
             if (damageText)
             {
-                damageText.text = $"-{damage:F0}";
-
-                damageText.color = damage switch
-                {
-                    > 20 => Color.red,
-                    > 10 => Color.yellow,
-                    _ => Color.white
-                };
-
+                damageText.text = $"-{damage:0.#}";
+                damageText.outlineColor = new Color32(64,20,30,255);
+                damageText.outlineWidth = .21f;
+                damageText.color = Color.Lerp(_initialColor,new Color(1,.27f,.26f),Mathf.InverseLerp(10,30,damage));
                 _initialColor = damageText.color;
             }
         
@@ -86,7 +87,7 @@ namespace UI
                 elapsedTime += Time.deltaTime;
                 var progress = elapsedTime / _duration;
             
-                var floatHeight = floatSpeed * progress;
+                var floatHeight = floatSpeed * (1-(1-progress)*(1-progress));
                 transform.position = _initialPosition + Vector3.up * floatHeight;
             
                 if (damageText)
@@ -104,7 +105,7 @@ namespace UI
                     transform.localScale = _initialScale * (1f - shrinkProgress * 0.5f);
                 }
 
-                if (_camera) transform.LookAt(2 * transform.position - _camera.transform.position);
+
 
                 yield return null;
             }

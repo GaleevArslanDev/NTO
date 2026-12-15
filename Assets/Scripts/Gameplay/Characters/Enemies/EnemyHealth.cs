@@ -130,6 +130,7 @@ namespace Gameplay.Characters.Enemies
         {
             if (_isDead) return;
         
+            damage = Mathf.Clamp(damage,0,currentHealth);
             currentHealth -= damage;
             currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
         
@@ -180,6 +181,7 @@ namespace Gameplay.Characters.Enemies
                 // Плавное изменение цвета
                 if (healthFill != null)
                 {
+                    if (healthFill is NTO.Frontier.CarapaceBar segments) segments.SetHealth(healthPercent);
                     healthFill.color = Color.Lerp(lowHealthColor, fullHealthColor, healthPercent);
                 }
 
@@ -196,7 +198,7 @@ namespace Gameplay.Characters.Enemies
             if (damageTextPrefab == null) return;
         
             // Определяем позицию для текста
-            var spawnPosition = hitPoint != default(Vector3) ? hitPoint : damageTextSpawnPoint.position;
+            var spawnPosition = damageTextSpawnPoint ? damageTextSpawnPoint.position : transform.position;
             spawnPosition += Vector3.up * textFloatHeight;
         
             // Создаем текст урона
@@ -249,7 +251,12 @@ namespace Gameplay.Characters.Enemies
             }
         
             // Запускаем мгновенную смерть с партиклами
-            if (_enemyDeath != null)
+            if (OnEnemyDied != null)
+            {
+                // Enemy.Die owns the death effect and quest notification.
+                OnEnemyDied.Invoke(this);
+            }
+            else if (_enemyDeath != null)
             {
                 _enemyDeath.InstantDeathWithParticles();
             }
@@ -260,7 +267,7 @@ namespace Gameplay.Characters.Enemies
             }
         
             // Уведомляем о смерти
-            OnEnemyDied?.Invoke(this);
+
         
             // Отключаем скрипт
             enabled = false;

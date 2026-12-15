@@ -14,6 +14,7 @@ namespace Gameplay.Characters.Enemies
         public float chargeWindupTime = 0.5f;
     
         // State Variables
+        private NTO.Frontier.ScorpionMotion motion;
         private bool _isCharging;
         private float _lastChargeTime;
         private float _originalSpeed;
@@ -25,6 +26,7 @@ namespace Gameplay.Characters.Enemies
         protected override void Awake()
         {
             base.Awake();
+            motion=GetComponent<NTO.Frontier.ScorpionMotion>();
         
             _originalSpeed = movementSpeed;
             _originalDamage = damage;
@@ -49,7 +51,12 @@ namespace Gameplay.Characters.Enemies
         {
             if (_isCharging)
             {
-                HandleChargeAttack();
+                if (motion)
+                {
+                    if (CanAttack && Time.time-LastAttackTime>=attackCooldown) Attack();
+                    EndCharge();
+                }
+                else HandleChargeAttack();
             }
             else
             {
@@ -135,8 +142,27 @@ namespace Gameplay.Characters.Enemies
             FacePlayer();
         }
     
+        protected override void Attack()
+        {
+            if (!motion || !motion.enabled) { base.Attack(); return; }
+            LastAttackTime=Time.time;
+            motion.Strike();
+            StartCoroutine(StrikeAfterWindup(damage));
+        }
+
+        private IEnumerator StrikeAfterWindup(float amount)
+        {
+            yield return new WaitForSeconds(motion.contactTime);
+            if (IsDead || IsEmerging || !Player) yield break;
+            if (attackSound && AudioSource)
+                AudioSource.PlayOneShot(attackSound,Gameplay.Systems.SoundManager.EffectsLevel);
+            if ((Player.position-transform.position).sqrMagnitude <= attackRange*attackRange &&
+                Player.TryGetComponent(out PlayerHealth hp)) hp.TakeDamage(amount);
+        }
+
         public override void TakeDamage(float damageAmount, Vector3 hitPoint = default(Vector3))
         {
+            if (motion && !IsEmerging && !IsDead) motion.Recoil();
             base.TakeDamage(damageAmount, hitPoint);
         
             if (_isCharging)

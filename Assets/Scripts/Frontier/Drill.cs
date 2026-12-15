@@ -32,6 +32,20 @@ namespace NTO.Frontier
         [Min(0)] public float surfaceOffset = .009f;
         [Range(0,30)] public int precisionBurst = 9;
         public AudioSource motor;
+        [Range(0,1)] public float laserVolume=.41f;
+        [Range(0,.25f)] public float focusLift=.06f;
+        private bool focused;
+        private float gain;
+
+        private void UpdateMotor()
+        {
+            if (!motor) return;
+            float target=running && Time.timeScale>0 ? laserVolume+(focused ? .055f : 0) : 0;
+            gain=Mathf.MoveTowards(gain,target,Time.unscaledDeltaTime*5);
+            motor.volume=gain*Gameplay.Systems.SoundManager.EffectsLevel;
+            motor.pitch=Mathf.MoveTowards(motor.pitch,1+(focused?focusLift:0),Time.unscaledDeltaTime*.75f);
+            if (gain<=0 && !running && motor.isPlaying) motor.Stop();
+        }
         public Slider temperature;
         public Image fill;
         public LayerMask obstacles = ~0;
@@ -149,7 +163,7 @@ namespace NTO.Frontier
                 }
                 if (!running)
                 {
-                    if (motor) motor.Play();
+                    if (motor && !motor.isPlaying) { motor.volume=0; motor.Play(); }
                     world.Emit(Cue.Drill, hit.point);
                 }
                 ShowContact(hit, cam, accurate && !scored);
@@ -163,11 +177,7 @@ namespace NTO.Frontier
                 miningTarget = hit.point;
                 beam.startColor = beam.endColor = accurate
                     ? Color.Lerp(miningColor, Color.white, .18f) : miningColor;
-                if (motor)
-                {
-                    motor.volume = .46f * Gameplay.Systems.SoundManager.EffectsLevel;
-                    motor.pitch = .92f + .2f * state.progress + (accurate ? .12f : 0);
-                }
+                focused=accurate;
                 float factor = state.MiningFactor(accurate, first, second, third);
                 float rate = speed * factor / durationMultiplier;
                 float previous = state.progress;
@@ -222,6 +232,7 @@ namespace NTO.Frontier
 
         private void LateUpdate()
         {
+            UpdateMotor();
             if (view && view.gameObject.activeSelf != (Cursor.lockState == CursorLockMode.Locked))
                 view.gameObject.SetActive(Cursor.lockState == CursorLockMode.Locked);
 
@@ -299,7 +310,7 @@ namespace NTO.Frontier
             if (!value && hotspot) hotspot.enabled = false;
             if (!value && running)
             {
-                if (motor) motor.Stop();
+                focused=false;
                 if (contact) contact.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             }
             running = value;
@@ -326,6 +337,8 @@ namespace NTO.Frontier
         {
             Camera.onPreCull -= BeforeCameraRender;
             if (world && beam && hexagon) Release();
+            gain=0;
+            if (motor) motor.Stop();
         }
     }
 }

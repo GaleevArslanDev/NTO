@@ -14,6 +14,12 @@ namespace Gameplay.Characters.Player
         public float maxHealth = 100f;
         public float currentHealth;
     
+        [Header("Health Regeneration")]
+        [SerializeField, Min(0f)] private float regenerationDelay = 12f;
+        [SerializeField, Min(0f)] private float healthPerSecond = 2f;
+
+        private float _regenerationStartsAt;
+
         [Header("Respawn Settings")]
         public Transform respawnPoint;
         public float fadeDuration = 1.5f;
@@ -49,6 +55,7 @@ namespace Gameplay.Characters.Player
         private void Start()
         {
             currentHealth = maxHealth;
+            _regenerationStartsAt = Time.time + regenerationDelay;
             _playerController = GetComponent<PlayerController>();
             _characterController = GetComponent<CharacterController>();
         
@@ -61,10 +68,20 @@ namespace Gameplay.Characters.Player
             UpdateHealthUI();
         }
     
+        private void Update()
+        {
+            if (_isDead || currentHealth <= 0f || currentHealth >= maxHealth ||
+                Time.time < _regenerationStartsAt || Time.deltaTime <= 0f || healthPerSecond <= 0f)
+                return;
+
+            Heal(healthPerSecond * Time.deltaTime);
+        }
+
         public void TakeDamage(float damage)
         {
             if (_isDead) return;
         
+            if (damage > 0f) _regenerationStartsAt = Time.time + regenerationDelay;
             currentHealth -= damage;
             currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);
         

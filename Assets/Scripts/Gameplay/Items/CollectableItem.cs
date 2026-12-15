@@ -117,7 +117,7 @@ namespace Gameplay.Items
                 breakProgressSlider.UpdateSlider(0);
             }
             
-            PlayBreakingSound();
+            if (!manual) PlayBreakingSound();
         
             if (!manual) StartCoroutine(BreakingRoutine(vacuumSpeedMultiplier));
         }
@@ -241,7 +241,7 @@ namespace Gameplay.Items
                 Mtb.Instance.StartVacuuming(this);
             }
             
-            PlayCollectSound();
+            if (!Mtb.Instance) PlayCollectSound();
         }
         
         private void PlayCollectSound()

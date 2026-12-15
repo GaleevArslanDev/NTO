@@ -71,7 +71,7 @@ namespace Gameplay.Characters.Enemies
                 Player = GameObject.FindGameObjectWithTag("Player")?.transform;
             }
     
-            StartCoroutine(EmergeFromGround());
+            if (IsEmerging && !IsDead) StartCoroutine(EmergeFromGround());
         }
     
         protected virtual void SetupHealthSystem()
@@ -147,21 +147,12 @@ namespace Gameplay.Characters.Enemies
             }
 
             // Устанавливаем позицию и состояние
-            if (stateData.isEmerging)
+            if (!IsDead)
             {
-                // Если враг появлялся, пропускаем анимацию и устанавливаем в целевую позицию
-                SkipEmergenceAnimation(position);
-            }
-            else if (!stateData.isDead)
-            {
-                transform.position = position;
-                if (Agent != null && Agent.enabled)
-                {
-                    Agent.Warp(position);
-                }
+                SkipEmergenceAnimation(stateData.isEmerging ? TargetPosition : position);
+                LastAttackTime = Time.time;
             }
 
-            // Если враг мертв, уничтожаем его
             if (IsDead)
             {
                 if (enemyHealth != null)
@@ -398,7 +389,7 @@ namespace Gameplay.Characters.Enemies
                 }
             }
         
-            if (damageSound != null && AudioSource != null)
+            if (!IsDead && damageSound != null && AudioSource != null)
             {
                 AudioSource.PlayOneShot(damageSound, Gameplay.Systems.SoundManager.EffectsLevel);
             }

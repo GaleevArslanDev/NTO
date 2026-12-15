@@ -25,6 +25,8 @@ namespace NTO.Frontier
         {
             int index=(int)cue;
             if (next[index]>Time.time) return;
+            bool freight=cue==Cue.Mining || cue==Cue.Load || cue==Cue.Unload;
+            if (freight && Camera.main && (Camera.main.transform.position-pos).sqrMagnitude>24*24) return;
             next[index]=Time.time+.18f;
             if (index<clips.Length && clips[index] && voices!=null)
             {
@@ -32,7 +34,7 @@ namespace NTO.Frontier
                 {
                     if (!source || source.isPlaying) continue;
                     source.transform.position=pos;
-                    source.pitch=UnityEngine.Random.Range(.96f,1.04f);
+                    source.pitch=cue==Cue.Critical || cue==Cue.Perfect ? 1 : UnityEngine.Random.Range(.97f,1.03f);
                     source.PlayOneShot(clips[index],volume*SoundManager.EffectsLevel);
                     break;
                 }
@@ -74,7 +76,7 @@ namespace NTO.Frontier
             if (drill && drill.motor)
             {
                 UnityEditor.Undo.RecordObject(drill.motor,"Assign drill loop");
-                drill.motor.clip=UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/general_vacuum_sound.mp3");
+                drill.motor.clip=UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/Frontier/LaserLoop.wav");
                 UnityEditor.EditorUtility.SetDirty(drill.motor);
             }
             UnityEditor.EditorUtility.SetDirty(this);
@@ -82,32 +84,7 @@ namespace NTO.Frontier
 
         public static AudioClip Library(Cue cue)
         {
-            string path=cue switch
-            {
-                Cue.Critical => "Clicks/Click_Pitched_Up",
-                Cue.Perfect => "Tone1/Major/Tone1A_MajorTriadUp",
-                Cue.Warning => "Tone1/Major/Tone1B_MajorThirdDown",
-                Cue.Overheat => "Glitches/Glitch_10",
-                Cue.Ready => "Tone1/Major/Tone1B_MajorThirdUp",
-                Cue.Charge => "Rings/Reverse_Ring",
-                Cue.Cancel => "Clicks/Click_Low",
-                Cue.Depart => "Rings/Reverse_Ring_2_Low",
-                Cue.Arrive => "Rings/Ring_Pitched_Up",
-                Cue.Deposit => "Tone1/Major/Tone1C_MajorThirdUp",
-                Cue.Meteor => "Rings/Reverse_Ring_Very_Low",
-                Cue.Impact => "Glitches/Glitch_12",
-                Cue.Storm => "Rings/Reverse_Ring_2_Very_Low",
-                Cue.Clear => "Tone1/Major/Tone1A_MajorThirdUp",
-                Cue.Mining => "Clicks/Click_2",
-                Cue.Load => "Click Combos/Click_Combo_2_Low",
-                Cue.Unload => "Click Combos/Click_Combo_2_High",
-                Cue.Enemy => "Glitches/Glitch_13",
-                Cue.Attack => "Glitches/Glitch_11",
-                Cue.Hurt => "Glitches/Glitch_1",
-                Cue.Defeat => "Rings/Ring_Pitched_Down",
-                _ => "Clicks/Click_1"
-            };
-            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SCI-FI_UI_SFX_PACK/"+path+".wav");
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sounds/Frontier/"+cue+".wav");
         }
 #endif
     }

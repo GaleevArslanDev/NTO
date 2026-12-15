@@ -5095,7 +5095,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a090999f0cca4344290a4f3de8fef980, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  vacuumRadius: 2
+  shootSound: {fileID: 8300000, guid: 6f819b4ced19ae6d9b6bac463102e9cf, type: 3}
+  vacuumSound: {fileID: 8300000, guid: 2df99344c0b4e8a4fb19a2edbe2fa499, type: 3}
+  vacuumVolume: 0.43
+  vacuumRadius: 2.4
   itemLayer:
     serializedVersion: 2
     m_Bits: 1
