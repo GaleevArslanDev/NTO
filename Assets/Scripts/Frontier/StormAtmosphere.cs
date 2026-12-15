@@ -30,8 +30,7 @@ namespace NTO.Frontier
                 lightLevel=sunlight ? sunlight.intensity : 0;
                 saved=true;
             }
-            float t=world.state.eventTimer/Mathf.Max(.01f,world.state.eventDuration);
-            float strength=Mathf.SmoothStep(0,1,Mathf.Min(t,1-t)*5);
+            float strength=world.StormStrength;
             RenderSettings.fog=true;
             RenderSettings.fogMode=FogMode.Linear;
             RenderSettings.fogColor=Color.Lerp(color,sandColor,strength);

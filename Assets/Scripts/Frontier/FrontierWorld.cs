@@ -25,11 +25,12 @@ namespace NTO.Frontier
         public UnityEvent<float> stormIntensity;
         public UnityEvent<Vector3> relocated;
         public Vector2 interval = new Vector2(180,420);
-        [Range(0,1)] public float stormChance = .45f;
-        public float stormSeconds = 50, descent = 6, eventRange = 95;
+        [Range(0,1)] public float stormChance = .15f;
+        public float stormSeconds = 150, descent = 6, eventRange = 95;
         public bool eventsEnabled = true, regenerate = true;
         public float spacing = 4, recovery = 480;
         public int maxSites = 128;
+        public MiningWeights miningWeights = new MiningWeights();
         public DroneView[] droneModels = Array.Empty<DroneView>();
         public SiteModel[] resources = Array.Empty<SiteModel>();
         [Serializable] public struct SiteModel { public ItemType type; public CollectableItem prefab; }
@@ -38,6 +39,7 @@ namespace NTO.Frontier
         private readonly Dictionary<int,CollectableItem> views = new Dictionary<int,CollectableItem>();
         private readonly Dictionary<int,Transform> drones = new Dictionary<int,Transform>();
         private readonly Dictionary<int,LineRenderer> miningBeams = new Dictionary<int,LineRenderer>();
+        private readonly Dictionary<int,Transform> lenses = new Dictionary<int,Transform>();
         private readonly Plane[] frustum = new Plane[6];
         private bool hasCamera;
         private float held, elapsed;
@@ -63,6 +65,7 @@ namespace NTO.Frontier
             views.Clear();
             drones.Clear();
             miningBeams.Clear();
+            lenses.Clear();
             held = elapsed = 0;
             state = saved;
             // Inventory entries in transit at save time have not been credited yet.
@@ -172,9 +175,10 @@ namespace NTO.Frontier
                 foreach (var s in state.sites)
                     if ((s.point-p).sqrMagnitude < spacing*spacing) { taken=true; break; }
                 if (taken) continue;
-                int units = kind == Kind.Rich ? Random.Range(4,8) : Random.Range(1,4);
+                var resource = kind==Kind.Mixed && resources.Length>0 ? resources[Random.Range(0,resources.Length)].type : type;
+                int units = Expedition.Yield(resource,Random.value);
                 state.sites.Add(new Site { id=state.nextId++,group=group,kind=kind,point=p,
-                    type=kind==Kind.Mixed && resources.Length>0 ? resources[Random.Range(0,resources.Length)].type : type,
+                    type=resource,
                     stage=added,hidden=kind==Kind.Vein && added>0,initial=units,remaining=units });
                 added++;
             }
@@ -184,6 +188,61 @@ namespace NTO.Frontier
 
         private bool Remote(Vector3 point) => (point-depot.position).sqrMagnitude>400 &&
             (point-player.transform.position).sqrMagnitude>36;
+
+        [Min(.1f)] public float stormRise = 3;
+        [Min(1)] public float pickupRadius = 3;
+        public float StormStrength => Mathf.SmoothStep(0,1,
+            Mathf.Min((state.eventDuration-state.eventTimer)/Mathf.Max(.1f,stormRise),state.eventTimer/10f));
+
+        private Vector3 Landing(Drone d)
+        {
+            Vector3 origin = drones.TryGetValue(d.id,out var model) && model ? model.position : d.position;
+            if (Ground(origin,out var point)) return point + Vector3.up*.31f;
+            // Seek a clear patch beside a rock or building.
+            for (int ring=1;ring<=8;ring++)
+                for (int j=0;j<12;j++)
+                {
+                    float angle = (j+d.id)*Mathf.PI/6;
+                    if (Ground(origin+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*ring,out point))
+                        return point+Vector3.up*.31f;
+                }
+            return player.transform.position + Vector3.up*.31f;
+        }
+
+        public Drone NearbyDrone()
+        {
+            if (!player || story) return null;
+            Drone nearest=null;
+            float best=pickupRadius*pickupRadius;
+            foreach (var d in state.fleet)
+            {
+                if (!d.grounded || !drones.TryGetValue(d.id,out var model) || !model ||
+                    (model.position-d.position).sqrMagnitude>.01f) continue;
+                float distance=(player.transform.position-d.position).sqrMagnitude;
+                if (distance>best) continue;
+                nearest=d;
+                best=distance;
+            }
+            return nearest;
+        }
+
+        public bool RecoverDrone()
+        {
+            var d=NearbyDrone();
+            if (d==null) return false;
+            d.grounded=false;
+            d.position+=Vector3.up*1.7f;
+            Emit(Cue.Ready,d.position);
+            return true;
+        }
+
+        private static bool CreditOre(ItemType type)
+        {
+            var bag=Inventory.Instance;
+            if (!bag || bag.GetItemCount(type)>=bag.GetCapacity()) return false;
+            bag.AddItem(type,1);
+            return true;
+        }
 
         private void Events(float dt)
         {
@@ -196,6 +255,7 @@ namespace NTO.Frontier
                 if (!Ground(center+new Vector3(dir.x,0,dir.y),out state.impact) || !Remote(state.impact))
                 { state.eventTimer=10; return; }
                 bool storm = Random.value<stormChance;
+                state.stormDischarged=false;
                 state.weather=storm ? Weather.Storm : Weather.Meteor;
                 state.eventTimer=state.eventDuration=Mathf.Max(1,storm?stormSeconds:descent);
                 Emit(storm?Cue.Storm:Cue.Meteor,state.impact);
@@ -206,7 +266,17 @@ namespace NTO.Frontier
             if (windy)
             {
                 if (sand && !sand.isPlaying) sand.Play();
-                stormIntensity?.Invoke(Mathf.SmoothStep(0,1,Mathf.Min(t,1-t)*5));
+                stormIntensity?.Invoke(StormStrength);
+                if (!state.stormDischarged && state.eventDuration-state.eventTimer>=stormRise)
+                {
+                    state.stormDischarged=true;
+                    foreach (var d in state.fleet)
+                    {
+                        if (d.grounded) continue;
+                        d.position=Landing(d);
+                        d.grounded=true;
+                    }
+                }
             }
             else if (meteor)
             {
@@ -244,7 +314,7 @@ namespace NTO.Frontier
             int reserved=0;
             foreach (var kv in views)
                 if (kv.Value && kv.Value.IsBeingBroken) { reserved=kv.Key; break; }
-            state.TickFleet(elapsed,player.transform.position,depot.position+Vector3.up*2,recovery,emit,reserved);
+            state.TickFleet(elapsed,player.transform.position,depot.position+Vector3.up*2,recovery,emit,reserved,CreditOre,miningWeights);
             Sync(elapsed);
             elapsed=0;
         }
@@ -261,7 +331,7 @@ namespace NTO.Frontier
                         drones[d.id]=model;
                         if(d.role==Role.Miner && model.TryGetComponent(out LineRenderer beam))
                         {
-                            beam.startColor=beam.endColor=new Color(.18f,.95f,1);
+                            lenses[d.id]=model.Find("Mining Lens");
                             miningBeams[d.id]=beam;
                         }
                         break;
@@ -280,9 +350,9 @@ namespace NTO.Frontier
                     {
                         if (s.stage!=0 || !VeinReady(s.group)) continue;
                         foreach (var other in state.sites)
-                            if (other.group==s.group) {other.remaining=other.initial;other.hidden=other.stage>0;}
+                            if (other.group==s.group) {other.remaining=other.initial=Expedition.Yield(other.type,Random.value);other.hidden=other.stage>0;}
                     }
-                    else s.remaining=s.initial;
+                    else s.remaining=s.initial=Expedition.Yield(s.type,Random.value);
                 }
                 if (!s.Available)
                 {
@@ -316,28 +386,43 @@ namespace NTO.Frontier
         public int Collect(int id)
         {
             views.Remove(id);
-            return state.Extract(state.Find(id),int.MaxValue,recovery);
+            return Mathf.Min(3,state.Extract(state.Find(id),int.MaxValue,recovery));
         }
 
         private void LateUpdate()
         {
             foreach (var d in state.fleet)
-                if (drones.TryGetValue(d.id,out var view) && view)
-                    {
-                        if(miningBeams.TryGetValue(d.id,out var beam) && beam)
-                        {
-                            var site=state.Find(d.target);
-                            beam.enabled=d.task==Task.Mining && site!=null && site.Available;
-                            if(beam.enabled)
-                            {
-                                beam.SetPosition(0,view.position);
-                                beam.SetPosition(1,site.point+Vector3.up*.35f);
-                            }
-                        }
-                        Vector3 target = d.position + new Vector3(Mathf.Sin(d.id*9f)*.65f,.2f*Mathf.Sin(Time.time*3+d.id),Mathf.Cos(d.id*9f)*.65f);
-                        if (Terrain.activeTerrain) target.y=Mathf.Max(target.y,Terrain.activeTerrain.SampleHeight(target)+1.4f);
-                        view.position=Vector3.MoveTowards(view.position,target,Time.deltaTime*(d.role==Role.Hauler?7+state.levels.flight*3:7));
-                    }
+            {
+                if (!drones.TryGetValue(d.id,out var view) || !view) continue;
+                miningBeams.TryGetValue(d.id,out var beam);
+                if (d.grounded)
+                {
+                    if (beam) beam.enabled=false;
+                    view.position=Vector3.MoveTowards(view.position,d.position,Time.deltaTime*6);
+                    continue;
+                }
+
+                Vector3 target = d.position + new Vector3(Mathf.Sin(d.id*9f)*.65f,.2f*Mathf.Sin(Time.time*3+d.id),Mathf.Cos(d.id*9f)*.65f);
+                var terrainData=Terrain.activeTerrain;
+                if (terrainData) target.y=Mathf.Max(target.y,terrainData.SampleHeight(target)+terrainData.transform.position.y+1.4f);
+                Collider ore=null;
+                if (beam && d.task==Task.Mining && views.TryGetValue(d.target,out var resource) && resource)
+                    ore=resource.GetComponent<Collider>();
+                if (ore) target.y=Mathf.Max(target.y,ore.bounds.max.y+.85f);
+                Vector3 direction=Vector3.ProjectOnPlane((ore ? ore.bounds.center : target)-view.position,Vector3.up);
+                if (direction.sqrMagnitude>.0025f)
+                    view.rotation=Quaternion.RotateTowards(view.rotation,Quaternion.LookRotation(direction),Time.deltaTime*280);
+                view.position=Vector3.MoveTowards(view.position,target,Time.deltaTime*(1+state.TravelSpeed(d,depot.position+Vector3.up*2)));
+                if (!beam) continue;
+                var lens=lenses[d.id];
+                beam.enabled=ore && ore.enabled && lens && lens.position.y>ore.bounds.center.y;
+                if (!beam.enabled) continue;
+                Vector3 start=lens.position, end=ore.bounds.center;
+                if (ore.Raycast(new Ray(start,end-start),out var hit,Vector3.Distance(start,end)+ore.bounds.extents.magnitude))
+                    end=hit.point;
+                beam.SetPosition(0,start);
+                beam.SetPosition(1,end);
+            }
         }
     }
 }

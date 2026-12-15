@@ -1,7 +1,7 @@
 {
     "version": "1.0",
     "saveName": "autosave",
-    "timestamp": "2026-12-14 19:49:10",
+    "timestamp": "2026-12-15 16:32:19",
     "gameVersion": "1.0",
     "screenshotData": "",
     "storyData": {
@@ -13,34 +13,34 @@
         "playerID": 0,
         "playerName": "Player",
         "position": {
-            "x": 150.6054229736328,
-            "y": 3.97324275970459,
-            "z": 168.26055908203126
+            "x": 165.85580444335938,
+            "y": 3.425269842147827,
+            "z": 183.93142700195313
         },
         "rotation": {
             "x": 0.0,
-            "y": 97.24974060058594,
+            "y": 331.49920654296877,
             "z": 0.0
         },
-        "health": 100.0,
+        "health": 70.0,
         "level": 1,
         "relationships": {
             "dictionaryList": [
                 {
                     "key": 1,
-                    "value": -10
+                    "value": -14
                 },
                 {
                     "key": 2,
-                    "value": 4
+                    "value": 11
                 },
                 {
                     "key": 3,
-                    "value": 4
+                    "value": 14
                 },
                 {
                     "key": 4,
-                    "value": -1
+                    "value": 7
                 }
             ]
         },
@@ -59,6 +59,39 @@
                                 "minute": 21
                             },
                             "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "ZolDialogue2",
+                            "nodeID": "start",
+                            "selectedOption": "Пусть Лип запишет мелодию.",
+                            "timestamp": {
+                                "day": 4,
+                                "hour": 22,
+                                "minute": 55
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "ZolDialogue3",
+                            "nodeID": "start",
+                            "selectedOption": "Сохрани дом для гостей.",
+                            "timestamp": {
+                                "day": 6,
+                                "hour": 15,
+                                "minute": 14
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "ZolDialogue4",
+                            "nodeID": "start",
+                            "selectedOption": "Перевезём их в мягкой корзине курьера.",
+                            "timestamp": {
+                                "day": 8,
+                                "hour": 12,
+                                "minute": 14
+                            },
+                            "flagsSet": []
                         }
                     ]
                 },
@@ -75,6 +108,28 @@
                                 "minute": 59
                             },
                             "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "LipDialogue2",
+                            "nodeID": "start",
+                            "selectedOption": "Доведи проектор до конца.",
+                            "timestamp": {
+                                "day": 5,
+                                "hour": 3,
+                                "minute": 7
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "LipDialogue3",
+                            "nodeID": "start",
+                            "selectedOption": "Зол подскажет место для музея.",
+                            "timestamp": {
+                                "day": 6,
+                                "hour": 2,
+                                "minute": 39
+                            },
+                            "flagsSet": []
                         }
                     ]
                 },
@@ -89,6 +144,55 @@
                                 "day": 4,
                                 "hour": 10,
                                 "minute": 54
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "BrookDialogue2",
+                            "nodeID": "start",
+                            "selectedOption": "Лип проверит, сколько заряда осталось.",
+                            "timestamp": {
+                                "day": 6,
+                                "hour": 13,
+                                "minute": 36
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "BrookDialogue3",
+                            "nodeID": "start",
+                            "selectedOption": "Спросим Горка, как он плетёт лямки.",
+                            "timestamp": {
+                                "day": 7,
+                                "hour": 14,
+                                "minute": 0
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "BrookDialogue4",
+                            "nodeID": "start",
+                            "selectedOption": "Настроим мотор по образцу моего добытчика.",
+                            "timestamp": {
+                                "day": 8,
+                                "hour": 13,
+                                "minute": 54
+                            },
+                            "flagsSet": []
+                        }
+                    ]
+                },
+                {
+                    "key": 1,
+                    "value": [
+                        {
+                            "dialogueTreeName": "GorkDialogue1",
+                            "nodeID": "start",
+                            "selectedOption": "Пущу на балки древесину с моей фермы.",
+                            "timestamp": {
+                                "day": 8,
+                                "hour": 14,
+                                "minute": 47
                             },
                             "flagsSet": []
                         }
@@ -109,10 +213,10 @@
         }
     },
     "worldData": {
-        "currentDay": 4,
-        "currentHour": 19,
-        "currentMinute": 44,
-        "timeTimer": 0.08596689254045487
+        "currentDay": 9,
+        "currentHour": 9,
+        "currentMinute": 7,
+        "timeTimer": 0.0
     },
     "npcsData": [
         {
@@ -123,29 +227,19 @@
                 "dictionaryList": [
                     {
                         "key": 0,
-                        "value": -1
+                        "value": 7
                     }
                 ]
             },
             "memories": [
                 {
-                    "memoryText": "Изменение отношений с игроком: 1",
-                    "relationshipImpact": 1,
-                    "sourceNpc": "System",
-                    "timestamp": {
-                        "day": 2,
-                        "hour": 2,
-                        "minute": 59
-                    }
-                },
-                {
                     "memoryText": "Изменение отношений с игроком: -5",
                     "relationshipImpact": -5,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 2,
-                        "hour": 23,
-                        "minute": 6
+                        "day": 8,
+                        "hour": 0,
+                        "minute": 5
                     }
                 },
                 {
@@ -153,9 +247,39 @@
                     "relationshipImpact": -5,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 2,
-                        "hour": 23,
-                        "minute": 6
+                        "day": 8,
+                        "hour": 0,
+                        "minute": 5
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 4",
+                    "relationshipImpact": 4,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 12,
+                        "minute": 14
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 2",
+                    "relationshipImpact": 2,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 13,
+                        "minute": 54
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 2",
+                    "relationshipImpact": 2,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 14,
+                        "minute": 47
                     }
                 },
                 {
@@ -163,9 +287,9 @@
                     "relationshipImpact": -5,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 3,
-                        "hour": 22,
-                        "minute": 52
+                        "day": 9,
+                        "hour": 4,
+                        "minute": 41
                     }
                 },
                 {
@@ -173,44 +297,34 @@
                     "relationshipImpact": -5,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 3,
-                        "hour": 22,
-                        "minute": 52
-                    }
-                },
-                {
-                    "memoryText": "Изменение отношений с игроком: 8",
-                    "relationshipImpact": 8,
-                    "sourceNpc": "System",
-                    "timestamp": {
-                        "day": 4,
-                        "hour": 1,
-                        "minute": 37
+                        "day": 9,
+                        "hour": 4,
+                        "minute": 41
                     }
                 }
             ],
-            "currentDialogueIndex": 1,
-            "canCall": true,
-            "lastCallTime": 630.2630004882813,
-            "cooldownLeft": 0.0,
+            "currentDialogueIndex": 3,
+            "canCall": false,
+            "lastCallTime": 437.782470703125,
+            "cooldownLeft": 122.00918579101563,
             "behaviourData": {
                 "position": {
-                    "x": 49.204803466796878,
-                    "y": 1.804208755493164,
-                    "z": 293.94903564453127
+                    "x": 153.94522094726563,
+                    "y": 2.386845827102661,
+                    "z": 208.21347045898438
                 },
                 "rotation": {
                     "x": 0.0,
-                    "y": 283.9977111816406,
+                    "y": 165.51657104492188,
                     "z": 0.0
                 },
                 "currentState": 1,
                 "currentActivity": {
-                    "type": 2,
+                    "type": 0,
                     "location": {
-                        "x": 315.0,
-                        "y": 5.0,
-                        "z": 96.0
+                        "x": 154.0,
+                        "y": 4.0,
+                        "z": 208.0
                     },
                     "targetNpc": "",
                     "duration": 60.0,
@@ -226,74 +340,74 @@
                 "dictionaryList": [
                     {
                         "key": 0,
-                        "value": -10
+                        "value": -14
                     }
                 ]
             },
             "memories": [
                 {
-                    "memoryText": "Изменение отношений с игроком: -5",
-                    "relationshipImpact": -5,
+                    "memoryText": "Изменение отношений с игроком: 4",
+                    "relationshipImpact": 4,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 2,
-                        "hour": 4,
-                        "minute": 17
+                        "day": 7,
+                        "hour": 14,
+                        "minute": 0
                     }
                 },
                 {
-                    "memoryText": "Игрок проигнорировал мой зов",
-                    "relationshipImpact": -5,
+                    "memoryText": "Изменение отношений с игроком: 2",
+                    "relationshipImpact": 2,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 2,
-                        "hour": 4,
-                        "minute": 17
+                        "day": 8,
+                        "hour": 12,
+                        "minute": 14
                     }
                 },
                 {
-                    "memoryText": "Изменение отношений с игроком: -5",
-                    "relationshipImpact": -5,
+                    "memoryText": "Изменение отношений с игроком: 4",
+                    "relationshipImpact": 4,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 4,
-                        "hour": 4,
-                        "minute": 28
+                        "day": 8,
+                        "hour": 13,
+                        "minute": 54
                     }
                 },
                 {
-                    "memoryText": "Игрок проигнорировал мой зов",
-                    "relationshipImpact": -5,
+                    "memoryText": "Изменение отношений с игроком: 9",
+                    "relationshipImpact": 9,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 4,
-                        "hour": 4,
-                        "minute": 28
+                        "day": 8,
+                        "hour": 14,
+                        "minute": 47
                     }
                 }
             ],
-            "currentDialogueIndex": 0,
-            "canCall": true,
-            "lastCallTime": 666.96435546875,
+            "currentDialogueIndex": 1,
+            "canCall": false,
+            "lastCallTime": 490.08697509765627,
             "cooldownLeft": 0.0,
             "behaviourData": {
                 "position": {
-                    "x": 150.0,
-                    "y": 3.857603073120117,
-                    "z": 192.0
+                    "x": 172.0,
+                    "y": 3.145573139190674,
+                    "z": 179.0
                 },
                 "rotation": {
                     "x": 0.0,
-                    "y": 260.5435485839844,
+                    "y": 180.0,
                     "z": 0.0
                 },
                 "currentState": 1,
                 "currentActivity": {
-                    "type": 2,
+                    "type": 0,
                     "location": {
-                        "x": 150.0,
+                        "x": 172.0,
                         "y": 4.0,
-                        "z": 192.0
+                        "z": 179.0
                     },
                     "targetNpc": "",
                     "duration": 60.0,
@@ -309,39 +423,19 @@
                 "dictionaryList": [
                     {
                         "key": 0,
-                        "value": 4
+                        "value": 14
                     }
                 ]
             },
             "memories": [
                 {
-                    "memoryText": "Изменение отношений с игроком: 1",
-                    "relationshipImpact": 1,
-                    "sourceNpc": "System",
-                    "timestamp": {
-                        "day": 2,
-                        "hour": 2,
-                        "minute": 21
-                    }
-                },
-                {
-                    "memoryText": "Изменение отношений с игроком: 8",
-                    "relationshipImpact": 8,
-                    "sourceNpc": "System",
-                    "timestamp": {
-                        "day": 4,
-                        "hour": 2,
-                        "minute": 5
-                    }
-                },
-                {
                     "memoryText": "Изменение отношений с игроком: -5",
                     "relationshipImpact": -5,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 4,
-                        "hour": 4,
-                        "minute": 24
+                        "day": 7,
+                        "hour": 14,
+                        "minute": 16
                     }
                 },
                 {
@@ -349,15 +443,25 @@
                     "relationshipImpact": -5,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 4,
-                        "hour": 4,
-                        "minute": 24
+                        "day": 7,
+                        "hour": 14,
+                        "minute": 16
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 9",
+                    "relationshipImpact": 9,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 12,
+                        "minute": 14
                     }
                 }
             ],
-            "currentDialogueIndex": 1,
-            "canCall": true,
-            "lastCallTime": 667.1735229492188,
+            "currentDialogueIndex": 4,
+            "canCall": false,
+            "lastCallTime": 464.1866455078125,
             "cooldownLeft": 0.0,
             "behaviourData": {
                 "position": {
@@ -367,12 +471,12 @@
                 },
                 "rotation": {
                     "x": 0.0,
-                    "y": 86.11762237548828,
+                    "y": 86.16011047363281,
                     "z": 0.0
                 },
                 "currentState": 1,
                 "currentActivity": {
-                    "type": 2,
+                    "type": 0,
                     "location": {
                         "x": 168.8000030517578,
                         "y": 5.0,
@@ -392,74 +496,64 @@
                 "dictionaryList": [
                     {
                         "key": 0,
-                        "value": 4
+                        "value": 11
                     }
                 ]
             },
             "memories": [
                 {
-                    "memoryText": "Изменение отношений с игроком: -5",
-                    "relationshipImpact": -5,
-                    "sourceNpc": "System",
-                    "timestamp": {
-                        "day": 2,
-                        "hour": 1,
-                        "minute": 56
-                    }
-                },
-                {
-                    "memoryText": "Игрок проигнорировал мой зов",
-                    "relationshipImpact": -5,
-                    "sourceNpc": "System",
-                    "timestamp": {
-                        "day": 2,
-                        "hour": 1,
-                        "minute": 56
-                    }
-                },
-                {
                     "memoryText": "Изменение отношений с игроком: 1",
                     "relationshipImpact": 1,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 4,
-                        "hour": 10,
+                        "day": 7,
+                        "hour": 14,
+                        "minute": 0
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 9",
+                    "relationshipImpact": 9,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 13,
                         "minute": 54
                     }
                 },
                 {
-                    "memoryText": "Изменение отношений с игроком: 8",
-                    "relationshipImpact": 8,
+                    "memoryText": "Изменение отношений с игроком: 4",
+                    "relationshipImpact": 4,
                     "sourceNpc": "System",
                     "timestamp": {
-                        "day": 4,
-                        "hour": 16,
-                        "minute": 59
+                        "day": 8,
+                        "hour": 14,
+                        "minute": 47
                     }
                 }
             ],
-            "currentDialogueIndex": 1,
-            "canCall": false,
-            "lastCallTime": 759.8497924804688,
-            "cooldownLeft": 90.40167236328125,
+            "currentDialogueIndex": 4,
+            "canCall": true,
+            "lastCallTime": 300.97442626953127,
+            "cooldownLeft": 0.0,
             "behaviourData": {
                 "position": {
-                    "x": 147.203125,
-                    "y": 2.908402919769287,
-                    "z": 190.08010864257813
+                    "x": 150.2215576171875,
+                    "y": 2.914121627807617,
+                    "z": 160.005615234375
                 },
                 "rotation": {
                     "x": 0.0,
-                    "y": 248.49432373046876,
+                    "y": 268.54656982421877,
                     "z": 0.0
                 },
                 "currentState": 1,
                 "currentActivity": {
-                    "type": 2,
+                    "type": 0,
                     "location": {
-                        "x": 147.0,
+                        "x": 150.0,
                         "y": 4.0,
-                        "z": 190.0
+                        "z": 160.0
                     },
                     "targetNpc": "",
                     "duration": 60.0,
@@ -470,7 +564,24 @@
     ],
     "farmManagerData": {
         "hasSnapshot": true,
-        "farmPlots": []
+        "farmPlots": [
+            {
+                "plotId": "passive_Stone",
+                "resourceType": 2,
+                "productionRate": 1.0,
+                "isActive": true,
+                "timer": 41.0,
+                "accumulatedAmount": 10
+            },
+            {
+                "plotId": "passive_Wood",
+                "resourceType": 3,
+                "productionRate": 1.0,
+                "isActive": true,
+                "timer": 40.0,
+                "accumulatedAmount": 10
+            }
+        ]
     },
     "buildingData": {
         "buildingLevels": {
@@ -495,7 +606,28 @@
         "townHallLevel": 0,
         "unlockedTechTier": 1,
         "farmPlots": {
-            "dictionaryList": []
+            "dictionaryList": [
+                {
+                    "key": "passive_Stone",
+                    "value": {
+                        "plotId": "passive_Stone",
+                        "resourceType": 2,
+                        "productionRate": 1.0,
+                        "isActive": true,
+                        "timer": 41.0
+                    }
+                },
+                {
+                    "key": "passive_Wood",
+                    "value": {
+                        "plotId": "passive_Wood",
+                        "resourceType": 3,
+                        "productionRate": 1.0,
+                        "isActive": true,
+                        "timer": 40.0
+                    }
+                }
+            ]
         }
     },
     "techData": {
@@ -667,7 +799,7 @@
                 },
                 {
                     "key": "passive_wood",
-                    "value": false
+                    "value": true
                 },
                 {
                     "key": "passive_wood1",
@@ -691,7 +823,7 @@
                 },
                 {
                     "key": "passive_stone",
-                    "value": false
+                    "value": true
                 },
                 {
                     "key": "passive_stone1",
@@ -715,7 +847,7 @@
                 },
                 {
                     "key": "front_miners_1",
-                    "value": false
+                    "value": true
                 },
                 {
                     "key": "front_miners_2",
@@ -739,7 +871,7 @@
                 },
                 {
                     "key": "front_couriers_1",
-                    "value": false
+                    "value": true
                 },
                 {
                     "key": "front_couriers_2",
@@ -787,7 +919,7 @@
                 }
             ]
         },
-        "frontier": "{\"seeded\":true,\"pendingUnits\":0,\"pendingType\":4,\"version\":1,\"nextId\":46,\"levels\":{\"recall\":0,\"cooling\":0,\"capacity\":0,\"efficiency\":0,\"precision\":0,\"focus\":0,\"bonus\":0,\"range\":0,\"mining\":0,\"flight\":0,\"miners\":0,\"couriers\":0,\"cargo\":0},\"tool\":{\"heat\":0.6424000859260559,\"delay\":0.0,\"lockLeft\":0.0},\"warehouse\":{\"counts\":[0,0,0,0,0]},\"sites\":[{\"id\":1,\"group\":1,\"stage\":0,\"remaining\":1,\"initial\":1,\"kind\":0,\"point\":{\"x\":191.13211059570313,\"y\":2.9180831909179689,\"z\":183.72145080566407},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":2,\"group\":1,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":0,\"point\":{\"x\":194.90545654296876,\"y\":3.4603042602539064,\"z\":190.7001190185547},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":3,\"group\":1,\"stage\":2,\"remaining\":2,\"initial\":2,\"kind\":0,\"point\":{\"x\":190.07708740234376,\"y\":3.4624252319335939,\"z\":190.7158203125},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":4,\"group\":1,\"stage\":3,\"remaining\":1,\"initial\":1,\"kind\":0,\"point\":{\"x\":200.6920623779297,\"y\":4.093101501464844,\"z\":186.46571350097657},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":5,\"group\":1,\"stage\":4,\"remaining\":2,\"initial\":2,\"kind\":0,\"point\":{\"x\":184.61019897460938,\"y\":3.497528076171875,\"z\":184.2758026123047},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":6,\"group\":6,\"stage\":0,\"remaining\":4,\"initial\":4,\"kind\":1,\"point\":{\"x\":159.78306579589845,\"y\":2.8932418823242189,\"z\":213.6885528564453},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":7,\"group\":6,\"stage\":1,\"remaining\":7,\"initial\":7,\"kind\":1,\"point\":{\"x\":169.76145935058595,\"y\":3.2191085815429689,\"z\":219.2096710205078},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":8,\"group\":6,\"stage\":2,\"remaining\":4,\"initial\":4,\"kind\":1,\"point\":{\"x\":170.9490203857422,\"y\":2.8932418823242189,\"z\":208.7089080810547},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":9,\"group\":6,\"stage\":3,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":166.6734161376953,\"y\":1.819427490234375,\"z\":222.6187286376953},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":10,\"group\":6,\"stage\":4,\"remaining\":7,\"initial\":7,\"kind\":1,\"point\":{\"x\":161.7185516357422,\"y\":2.8932418823242189,\"z\":209.01828002929688},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":11,\"group\":11,\"stage\":0,\"remaining\":1,\"initial\":1,\"kind\":2,\"point\":{\"x\":130.9573211669922,\"y\":1.5658416748046876,\"z\":196.47683715820313},\"type\":2,\"recovery\":0.0,\"hidden\":false},{\"id\":12,\"group\":11,\"stage\":1,\"remaining\":1,\"initial\":1,\"kind\":2,\"point\":{\"x\":136.1370849609375,\"y\":1.4819412231445313,\"z\":199.25454711914063},\"type\":2,\"recovery\":0.0,\"hidden\":true},{\"id\":13,\"group\":11,\"stage\":2,\"remaining\":1,\"initial\":1,\"kind\":2,\"point\":{\"x\":119.96759033203125,\"y\":8.673622131347657,\"z\":203.10357666015626},\"type\":2,\"recovery\":0.0,\"hidden\":true},{\"id\":14,\"group\":14,\"stage\":0,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":118.42448425292969,\"y\":1.5400161743164063,\"z\":163.34463500976563},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":15,\"group\":14,\"stage\":1,\"remaining\":1,\"initial\":1,\"kind\":3,\"point\":{\"x\":132.6531524658203,\"y\":2.025360107421875,\"z\":167.17861938476563},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":16,\"group\":14,\"stage\":2,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":126.46928405761719,\"y\":1.9823684692382813,\"z\":161.6800079345703},\"type\":3,\"recovery\":0.0,\"hidden\":false},{\"id\":17,\"group\":14,\"stage\":3,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":128.38914489746095,\"y\":1.619140625,\"z\":169.2965850830078},\"type\":2,\"recovery\":0.0,\"hidden\":false},{\"id\":18,\"group\":14,\"stage\":4,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":131.58546447753907,\"y\":2.5436935424804689,\"z\":162.07298278808595},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":19,\"group\":19,\"stage\":0,\"remaining\":2,\"initial\":2,\"kind\":0,\"point\":{\"x\":164.43202209472657,\"y\":2.490386962890625,\"z\":149.18634033203126},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":20,\"group\":19,\"stage\":1,\"remaining\":1,\"initial\":1,\"kind\":0,\"point\":{\"x\":171.03717041015626,\"y\":2.6014480590820314,\"z\":143.7081298828125},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":21,\"group\":19,\"stage\":2,\"remaining\":0,\"initial\":2,\"kind\":0,\"point\":{\"x\":170.52896118164063,\"y\":2.6156082153320314,\"z\":157.00003051757813},\"type\":4,\"recovery\":404.9150695800781,\"hidden\":false},{\"id\":22,\"group\":19,\"stage\":3,\"remaining\":1,\"initial\":1,\"kind\":0,\"point\":{\"x\":175.29327392578126,\"y\":2.490386962890625,\"z\":151.36582946777345},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":23,\"group\":19,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":165.98184204101563,\"y\":2.5509490966796877,\"z\":154.03469848632813},\"type\":4,\"recovery\":423.8611755371094,\"hidden\":false},{\"id\":24,\"group\":24,\"stage\":0,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":112.77377319335938,\"y\":2.1169281005859377,\"z\":291.1594543457031},\"type\":3,\"recovery\":-0.06688353419303894,\"hidden\":false},{\"id\":25,\"group\":24,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":119.14134216308594,\"y\":2.8485641479492189,\"z\":311.4730224609375},\"type\":3,\"recovery\":0.0,\"hidden\":false},{\"id\":26,\"group\":24,\"stage\":2,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":131.12965393066407,\"y\":1.5858612060546876,\"z\":306.4798583984375},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":27,\"group\":24,\"stage\":3,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":109.70880126953125,\"y\":1.9622650146484376,\"z\":305.4514465332031},\"type\":2,\"recovery\":0.0,\"hidden\":false},{\"id\":28,\"group\":24,\"stage\":4,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":125.80549621582031,\"y\":1.2731246948242188,\"z\":298.05560302734377},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":29,\"group\":24,\"stage\":5,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":114.89547729492188,\"y\":2.2401962280273439,\"z\":307.96429443359377},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":30,\"group\":30,\"stage\":0,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":99.91693115234375,\"y\":1.8307266235351563,\"z\":296.58770751953127},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":31,\"group\":30,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":94.3162612915039,\"y\":2.0557479858398439,\"z\":292.39727783203127},\"type\":3,\"recovery\":0.0,\"hidden\":false},{\"id\":32,\"group\":30,\"stage\":2,\"remaining\":1,\"initial\":1,\"kind\":3,\"point\":{\"x\":88.85397338867188,\"y\":2.5197677612304689,\"z\":305.71539306640627},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":33,\"group\":30,\"stage\":3,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":80.71974182128906,\"y\":1.6967315673828126,\"z\":290.09881591796877},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":34,\"group\":30,\"stage\":4,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":92.79533386230469,\"y\":2.4724884033203127,\"z\":304.78515625},\"type\":2,\"recovery\":230.04522705078126,\"hidden\":false},{\"id\":35,\"group\":30,\"stage\":5,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":96.68827819824219,\"y\":1.9648208618164063,\"z\":301.8592224121094},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":36,\"group\":36,\"stage\":0,\"remaining\":4,\"initial\":4,\"kind\":1,\"point\":{\"x\":241.0250701904297,\"y\":1.9402008056640626,\"z\":148.90576171875},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":37,\"group\":36,\"stage\":1,\"remaining\":7,\"initial\":7,\"kind\":1,\"point\":{\"x\":247.6456298828125,\"y\":1.331207275390625,\"z\":150.75653076171876},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":38,\"group\":36,\"stage\":2,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":246.21096801757813,\"y\":1.8262176513671876,\"z\":159.21571350097657},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":39,\"group\":36,\"stage\":3,\"remaining\":5,\"initial\":5,\"kind\":1,\"point\":{\"x\":242.5247039794922,\"y\":1.9528274536132813,\"z\":157.4520263671875},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":40,\"group\":36,\"stage\":4,\"remaining\":4,\"initial\":4,\"kind\":1,\"point\":{\"x\":234.09812927246095,\"y\":3.4063796997070314,\"z\":156.69227600097657},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":41,\"group\":36,\"stage\":5,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":225.80894470214845,\"y\":4.431205749511719,\"z\":157.33619689941407},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":42,\"group\":36,\"stage\":6,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":246.32986450195313,\"y\":1.2746047973632813,\"z\":154.61685180664063},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":43,\"group\":36,\"stage\":7,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":232.36871337890626,\"y\":3.676849365234375,\"z\":160.928955078125},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":44,\"group\":36,\"stage\":8,\"remaining\":5,\"initial\":5,\"kind\":1,\"point\":{\"x\":241.1947021484375,\"y\":2.5736312866210939,\"z\":164.02085876464845},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":45,\"group\":36,\"stage\":9,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":229.63311767578126,\"y\":2.8722686767578127,\"z\":140.56956481933595},\"type\":4,\"recovery\":0.0,\"hidden\":false}],\"fleet\":[],\"recallCooldown\":0.0,\"eventTimer\":313.5018615722656,\"eventDuration\":6.0,\"hasReturn\":false,\"hasBeacon\":false,\"previous\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"beacon\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"impact\":{\"x\":236.22828674316407,\"y\":2.9508514404296877,\"z\":152.72064208984376},\"weather\":0,\"miningId\":\"\",\"progress\":0.0,\"streak\":0,\"missed\":false}",
+        "frontier": "{\"seeded\":true,\"pendingUnits\":0,\"pendingType\":4,\"version\":1,\"nextId\":60,\"levels\":{\"recall\":0,\"cooling\":0,\"capacity\":0,\"efficiency\":0,\"precision\":0,\"focus\":0,\"bonus\":0,\"range\":0,\"mining\":0,\"flight\":0,\"miners\":1,\"couriers\":1,\"cargo\":0},\"tool\":{\"heat\":0.0,\"delay\":0.0,\"lockLeft\":0.0},\"warehouse\":{\"counts\":[0,0,0,0,33]},\"sites\":[{\"id\":1,\"group\":1,\"stage\":0,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":191.13211059570313,\"y\":2.9180831909179689,\"z\":183.72145080566407},\"type\":0,\"recovery\":202.08815002441407,\"hidden\":false},{\"id\":2,\"group\":1,\"stage\":1,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":194.90545654296876,\"y\":3.4603042602539064,\"z\":190.7001190185547},\"type\":0,\"recovery\":285.9792785644531,\"hidden\":false},{\"id\":3,\"group\":1,\"stage\":2,\"remaining\":0,\"initial\":3,\"kind\":0,\"point\":{\"x\":190.07708740234376,\"y\":3.4624252319335939,\"z\":190.7158203125},\"type\":0,\"recovery\":209.2356719970703,\"hidden\":false},{\"id\":4,\"group\":1,\"stage\":3,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":200.6920623779297,\"y\":4.093101501464844,\"z\":186.46571350097657},\"type\":0,\"recovery\":289.1619567871094,\"hidden\":false},{\"id\":5,\"group\":1,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":184.61019897460938,\"y\":3.497528076171875,\"z\":184.2758026123047},\"type\":0,\"recovery\":199.0113983154297,\"hidden\":false},{\"id\":6,\"group\":6,\"stage\":0,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":159.78306579589845,\"y\":2.8932418823242189,\"z\":213.6885528564453},\"type\":1,\"recovery\":-3.9350006580352785,\"hidden\":false},{\"id\":7,\"group\":6,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":1,\"point\":{\"x\":169.76145935058595,\"y\":3.2191085815429689,\"z\":219.2096710205078},\"type\":1,\"recovery\":-21.34392547607422,\"hidden\":false},{\"id\":8,\"group\":6,\"stage\":2,\"remaining\":0,\"initial\":2,\"kind\":1,\"point\":{\"x\":170.9490203857422,\"y\":2.8932418823242189,\"z\":208.7089080810547},\"type\":1,\"recovery\":77.4946517944336,\"hidden\":false},{\"id\":9,\"group\":6,\"stage\":3,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":166.6734161376953,\"y\":1.819427490234375,\"z\":222.6187286376953},\"type\":1,\"recovery\":-7.816764831542969,\"hidden\":false},{\"id\":10,\"group\":6,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":1,\"point\":{\"x\":161.7185516357422,\"y\":2.8932418823242189,\"z\":209.01828002929688},\"type\":1,\"recovery\":458.2262878417969,\"hidden\":false},{\"id\":11,\"group\":11,\"stage\":0,\"remaining\":0,\"initial\":2,\"kind\":2,\"point\":{\"x\":130.9573211669922,\"y\":1.5658416748046876,\"z\":196.47683715820313},\"type\":2,\"recovery\":163.31028747558595,\"hidden\":false},{\"id\":12,\"group\":11,\"stage\":1,\"remaining\":0,\"initial\":1,\"kind\":2,\"point\":{\"x\":136.1370849609375,\"y\":1.4819412231445313,\"z\":199.25454711914063},\"type\":2,\"recovery\":166.2787628173828,\"hidden\":false},{\"id\":13,\"group\":11,\"stage\":2,\"remaining\":0,\"initial\":3,\"kind\":2,\"point\":{\"x\":119.96759033203125,\"y\":8.673622131347657,\"z\":203.10357666015626},\"type\":2,\"recovery\":175.28575134277345,\"hidden\":false},{\"id\":14,\"group\":14,\"stage\":0,\"remaining\":0,\"initial\":1,\"kind\":3,\"point\":{\"x\":118.42448425292969,\"y\":1.5400161743164063,\"z\":163.34463500976563},\"type\":4,\"recovery\":313.1929626464844,\"hidden\":false},{\"id\":15,\"group\":14,\"stage\":1,\"remaining\":0,\"initial\":1,\"kind\":3,\"point\":{\"x\":132.6531524658203,\"y\":2.025360107421875,\"z\":167.17861938476563},\"type\":1,\"recovery\":187.95774841308595,\"hidden\":false},{\"id\":16,\"group\":14,\"stage\":2,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":126.46928405761719,\"y\":1.9823684692382813,\"z\":161.6800079345703},\"type\":3,\"recovery\":227.0188751220703,\"hidden\":false},{\"id\":17,\"group\":14,\"stage\":3,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":128.38914489746095,\"y\":1.619140625,\"z\":169.2965850830078},\"type\":2,\"recovery\":185.1988983154297,\"hidden\":false},{\"id\":18,\"group\":14,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":3,\"point\":{\"x\":131.58546447753907,\"y\":2.5436935424804689,\"z\":162.07298278808595},\"type\":1,\"recovery\":222.10902404785157,\"hidden\":false},{\"id\":19,\"group\":19,\"stage\":0,\"remaining\":0,\"initial\":2,\"kind\":0,\"point\":{\"x\":164.43202209472657,\"y\":2.490386962890625,\"z\":149.18634033203126},\"type\":4,\"recovery\":242.94676208496095,\"hidden\":false},{\"id\":20,\"group\":19,\"stage\":1,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":171.03717041015626,\"y\":2.6014480590820314,\"z\":143.7081298828125},\"type\":4,\"recovery\":246.33053588867188,\"hidden\":false},{\"id\":21,\"group\":19,\"stage\":2,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":170.52896118164063,\"y\":2.6156082153320314,\"z\":157.00003051757813},\"type\":4,\"recovery\":277.09271240234377,\"hidden\":false},{\"id\":22,\"group\":19,\"stage\":3,\"remaining\":0,\"initial\":2,\"kind\":0,\"point\":{\"x\":175.29327392578126,\"y\":2.490386962890625,\"z\":151.36582946777345},\"type\":4,\"recovery\":251.85340881347657,\"hidden\":false},{\"id\":23,\"group\":19,\"stage\":4,\"remaining\":0,\"initial\":3,\"kind\":0,\"point\":{\"x\":165.98184204101563,\"y\":2.5509490966796877,\"z\":154.03469848632813},\"type\":4,\"recovery\":303.0848083496094,\"hidden\":false},{\"id\":24,\"group\":24,\"stage\":0,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":112.77377319335938,\"y\":2.1169281005859377,\"z\":291.1594543457031},\"type\":3,\"recovery\":-0.06688353419303894,\"hidden\":false},{\"id\":25,\"group\":24,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":119.14134216308594,\"y\":2.8485641479492189,\"z\":311.4730224609375},\"type\":3,\"recovery\":0.0,\"hidden\":false},{\"id\":26,\"group\":24,\"stage\":2,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":131.12965393066407,\"y\":1.5858612060546876,\"z\":306.4798583984375},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":27,\"group\":24,\"stage\":3,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":109.70880126953125,\"y\":1.9622650146484376,\"z\":305.4514465332031},\"type\":2,\"recovery\":0.0,\"hidden\":false},{\"id\":28,\"group\":24,\"stage\":4,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":125.80549621582031,\"y\":1.2731246948242188,\"z\":298.05560302734377},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":29,\"group\":24,\"stage\":5,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":114.89547729492188,\"y\":2.2401962280273439,\"z\":307.96429443359377},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":30,\"group\":30,\"stage\":0,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":99.91693115234375,\"y\":1.8307266235351563,\"z\":296.58770751953127},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":31,\"group\":30,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":94.3162612915039,\"y\":2.0557479858398439,\"z\":292.39727783203127},\"type\":3,\"recovery\":0.0,\"hidden\":false},{\"id\":32,\"group\":30,\"stage\":2,\"remaining\":1,\"initial\":1,\"kind\":3,\"point\":{\"x\":88.85397338867188,\"y\":2.5197677612304689,\"z\":305.71539306640627},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":33,\"group\":30,\"stage\":3,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":80.71974182128906,\"y\":1.6967315673828126,\"z\":290.09881591796877},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":34,\"group\":30,\"stage\":4,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":92.79533386230469,\"y\":2.4724884033203127,\"z\":304.78515625},\"type\":2,\"recovery\":-44.97279739379883,\"hidden\":false},{\"id\":35,\"group\":30,\"stage\":5,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":96.68827819824219,\"y\":1.9648208618164063,\"z\":301.8592224121094},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":36,\"group\":36,\"stage\":0,\"remaining\":4,\"initial\":4,\"kind\":1,\"point\":{\"x\":241.0250701904297,\"y\":1.9402008056640626,\"z\":148.90576171875},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":37,\"group\":36,\"stage\":1,\"remaining\":7,\"initial\":7,\"kind\":1,\"point\":{\"x\":247.6456298828125,\"y\":1.331207275390625,\"z\":150.75653076171876},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":38,\"group\":36,\"stage\":2,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":246.21096801757813,\"y\":1.8262176513671876,\"z\":159.21571350097657},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":39,\"group\":36,\"stage\":3,\"remaining\":0,\"initial\":1,\"kind\":1,\"point\":{\"x\":242.5247039794922,\"y\":1.9528274536132813,\"z\":157.4520263671875},\"type\":4,\"recovery\":415.072021484375,\"hidden\":false},{\"id\":40,\"group\":36,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":1,\"point\":{\"x\":234.09812927246095,\"y\":3.4063796997070314,\"z\":156.69227600097657},\"type\":4,\"recovery\":411.6929626464844,\"hidden\":false},{\"id\":41,\"group\":36,\"stage\":5,\"remaining\":0,\"initial\":2,\"kind\":1,\"point\":{\"x\":225.80894470214845,\"y\":4.431205749511719,\"z\":157.33619689941407},\"type\":4,\"recovery\":337.4312744140625,\"hidden\":false},{\"id\":42,\"group\":36,\"stage\":6,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":246.32986450195313,\"y\":1.2746047973632813,\"z\":154.61685180664063},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":43,\"group\":36,\"stage\":7,\"remaining\":0,\"initial\":1,\"kind\":1,\"point\":{\"x\":232.36871337890626,\"y\":3.676849365234375,\"z\":160.928955078125},\"type\":4,\"recovery\":346.50494384765627,\"hidden\":false},{\"id\":44,\"group\":36,\"stage\":8,\"remaining\":0,\"initial\":2,\"kind\":1,\"point\":{\"x\":241.1947021484375,\"y\":2.5736312866210939,\"z\":164.02085876464845},\"type\":4,\"recovery\":405.04779052734377,\"hidden\":false},{\"id\":45,\"group\":36,\"stage\":9,\"remaining\":0,\"initial\":3,\"kind\":1,\"point\":{\"x\":229.63311767578126,\"y\":2.8722686767578127,\"z\":140.56956481933595},\"type\":4,\"recovery\":435.00604248046877,\"hidden\":false},{\"id\":47,\"group\":47,\"stage\":0,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":185.3993682861328,\"y\":18.65644073486328,\"z\":253.00387573242188},\"type\":1,\"recovery\":7.804515838623047,\"hidden\":false},{\"id\":48,\"group\":47,\"stage\":1,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":198.93995666503907,\"y\":22.58913803100586,\"z\":258.9810791015625},\"type\":0,\"recovery\":14.331634521484375,\"hidden\":false},{\"id\":50,\"group\":50,\"stage\":0,\"remaining\":2,\"initial\":2,\"kind\":1,\"point\":{\"x\":101.48812866210938,\"y\":1.6679611206054688,\"z\":301.0989685058594},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":51,\"group\":50,\"stage\":1,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":109.80587005615235,\"y\":1.8683853149414063,\"z\":301.1853332519531},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":52,\"group\":50,\"stage\":2,\"remaining\":3,\"initial\":3,\"kind\":1,\"point\":{\"x\":111.68114471435547,\"y\":4.012596130371094,\"z\":317.00238037109377},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":53,\"group\":50,\"stage\":3,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":103.34243774414063,\"y\":1.82257080078125,\"z\":293.432861328125},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":54,\"group\":50,\"stage\":4,\"remaining\":3,\"initial\":3,\"kind\":1,\"point\":{\"x\":98.26786041259766,\"y\":3.1422195434570314,\"z\":316.26788330078127},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":55,\"group\":50,\"stage\":5,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":95.37953186035156,\"y\":2.7145919799804689,\"z\":313.47613525390627},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":56,\"group\":50,\"stage\":6,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":115.07917785644531,\"y\":1.6466140747070313,\"z\":301.42578125},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":57,\"group\":50,\"stage\":7,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":105.64283752441406,\"y\":1.654693603515625,\"z\":303.20196533203127},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":58,\"group\":50,\"stage\":8,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":109.28886413574219,\"y\":1.6212005615234376,\"z\":297.0586853027344},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":59,\"group\":50,\"stage\":9,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":107.48118591308594,\"y\":3.8655853271484377,\"z\":315.35595703125},\"type\":4,\"recovery\":0.0,\"hidden\":false}],\"fleet\":[{\"role\":0,\"task\":0,\"id\":46,\"group\":0,\"target\":6,\"credited\":0,\"grounded\":false,\"paused\":false,\"recall\":false,\"filter\":false,\"selfDeliver\":false,\"priority\":0,\"position\":{\"x\":160.5314483642578,\"y\":4.893241882324219,\"z\":211.88275146484376},\"center\":{\"x\":157.0,\"y\":4.909969329833984,\"z\":182.00001525878907},\"radius\":90.0,\"work\":0.0,\"hold\":{\"counts\":[0,0,0,0,0]}},{\"role\":1,\"task\":2,\"id\":49,\"group\":0,\"target\":0,\"credited\":0,\"grounded\":false,\"paused\":false,\"recall\":false,\"filter\":false,\"selfDeliver\":false,\"priority\":0,\"position\":{\"x\":157.0019989013672,\"y\":6.909111976623535,\"z\":182.01150512695313},\"center\":{\"x\":157.0,\"y\":4.909969329833984,\"z\":182.00001525878907},\"radius\":90.0,\"work\":0.0,\"hold\":{\"counts\":[0,0,0,0,0]}}],\"recallCooldown\":0.0,\"eventTimer\":1.0379784107208253,\"eventDuration\":6.0,\"hasReturn\":false,\"hasBeacon\":false,\"previous\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"beacon\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"impact\":{\"x\":153.8482666015625,\"y\":4.903327941894531,\"z\":267.1839599609375},\"weather\":0,\"stormDischarged\":false,\"miningId\":\"\",\"progress\":0.0,\"streak\":0,\"missed\":false}",
         "unlockedTrees": []
     },
     "inventoryData": {
@@ -795,23 +927,23 @@
             "dictionaryList": [
                 {
                     "key": "Stone",
-                    "value": 10
+                    "value": 17
                 },
                 {
                     "key": "Metal",
-                    "value": 3
+                    "value": 50
                 },
                 {
                     "key": "Wood",
-                    "value": 20
+                    "value": 22
                 },
                 {
                     "key": "CrystalBlue",
-                    "value": 1
+                    "value": 49
                 },
                 {
                     "key": "CrystalRed",
-                    "value": 5
+                    "value": 30
                 }
             ]
         },
@@ -824,48 +956,68 @@
             "bonds": [
                 {
                     "npc": 3,
-                    "sympathy": 5,
-                    "trust": 9,
-                    "respect": 4,
-                    "mood": 8
+                    "sympathy": 20,
+                    "trust": 22,
+                    "respect": 18,
+                    "mood": 21
                 },
                 {
                     "npc": 4,
-                    "sympathy": 5,
-                    "trust": 9,
-                    "respect": 4,
-                    "mood": 8
+                    "sympathy": 21,
+                    "trust": 24,
+                    "respect": 22,
+                    "mood": 23
                 },
                 {
                     "npc": 2,
-                    "sympathy": 5,
-                    "trust": 9,
-                    "respect": 4,
-                    "mood": 8
+                    "sympathy": 14,
+                    "trust": 21,
+                    "respect": 15,
+                    "mood": 11
+                },
+                {
+                    "npc": 1,
+                    "sympathy": 10,
+                    "trust": 12,
+                    "respect": 15,
+                    "mood": 7
                 }
             ],
             "promises": [],
             "answered": [
                 "ZolDialogue1",
                 "LipDialogue1",
-                "BrookDialogue1"
+                "BrookDialogue1",
+                "ZolDialogue2",
+                "LipDialogue2",
+                "LipDialogue3",
+                "BrookDialogue2",
+                "ZolDialogue3",
+                "BrookDialogue3",
+                "ZolDialogue4",
+                "BrookDialogue4",
+                "GorkDialogue1"
             ],
             "collapsed": false,
             "delivered": 3,
             "expired": 0
         },
         "activeQuests": [
-            "kill_beetles_1"
+            "lip_cool"
         ],
         "completedQuests": [
             "gather_wood_1",
             "lip_word",
-            "lip_neighbor"
+            "lip_neighbor",
+            "kill_beetles_1",
+            "lip_farm",
+            "lip_miner",
+            "lip_courier"
         ],
         "questProgress": {
             "dictionaryList": [
                 {
-                    "key": "kill_beetles_1",
+                    "key": "lip_cool",
                     "value": {
                         "currentKills": 0,
                         "gatheredResources": {
@@ -911,7 +1063,25 @@
         "93,804_2,05_299,231",
         "102,896_1,804_293,947",
         "103,296_2,072_288,904",
-        "101,46_0,6400003_265,681"
+        "101,46_0,6400003_265,681",
+        "156,994_1,583_226,487",
+        "142,524_2,683_259,933",
+        "156,031_3,853_252,088",
+        "209,484_3,55_192,031",
+        "212,244_3,867_204,06",
+        "218,78_4,793_200,333",
+        "219,745_5,663_187,492",
+        "228,231_5,162_194,235",
+        "153,97_2,79_241,797",
+        "137,757_2,365_247,442",
+        "127,983_1,479_267,553",
+        "100,579_4,47_254,171",
+        "115,881_0,5710001_260,106",
+        "206,93_2,95_187,56",
+        "219,317_5,54_195,285",
+        "232,021_3,718_163,272",
+        "229,433_4,113_170,044",
+        "230,98_3,948_172,166"
     ],
     "settingsData": {
         "language": "ru-RU",
@@ -936,6 +1106,6 @@
         "enableChecksum": true,
         "backupSaves": true
     },
-    "checksum": "cZRM7evmajKrykPnO0H2mzFntXTVHWJPW/8zfQMm05Y=",
+    "checksum": "16hZEcWDE6LPWzZImfNAraKIjNG4pNrFQrRIIWZKQdk=",
     "isValid": true
 }

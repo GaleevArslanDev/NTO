@@ -246,10 +246,24 @@ namespace Gameplay.Systems
             _activeQuests.Remove(quest);
             _completedQuests.Add(quest);
             OfferJobs();
+            // Stage the entire reward before AddItem can trigger an autosave.
+            var world = NTO.Frontier.FrontierWorld.Instance;
+            var bag = Inventory.Instance;
+            if (world)
+                foreach (var reward in quest.rewards)
+                    world.state.warehouse.counts[(int)reward.type] += reward.amount;
+            bool stored = false;
             foreach (var reward in quest.rewards)
             {
-                Inventory.Instance.AddItem(reward.type, reward.amount);
+                int amount = world ? Mathf.Min(reward.amount, Mathf.Max(0, bag.GetCapacity()-bag.GetItemCount(reward.type))) : reward.amount;
+                stored |= amount < reward.amount;
+                if (amount > 0 && (!world || world.state.warehouse.Spend(reward.type,amount)))
+                    bag.AddItem(reward.type,amount);
             }
+            bool ru = NTO.Frontier.VillageJournal.Russian;
+            journal.notice = stored ? (ru ? "Часть награды на складе" : "Reward sent to storage")
+                : (ru ? "Награда Липа получена" : "Lip's reward received");
+            journal.noticeTime = 4;
 
             OnQuestCompleted?.Invoke(quest);
             OnQuestsUpdated?.Invoke();

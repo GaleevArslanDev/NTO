@@ -219,7 +219,7 @@ namespace Gameplay.Items
                 breakProgressUI.SetActive(false);
             }
             
-            _units = _world ? _world.Collect(_siteId) : data.amount;
+            _units = _world ? _world.Collect(_siteId) : NTO.Frontier.Expedition.Yield(data.type, Random.value);
             var expedition = NTO.Frontier.FrontierWorld.Instance;
             if (expedition)
             {
@@ -293,7 +293,7 @@ namespace Gameplay.Items
     
             if (Inventory.Instance != null)
             {
-                Debug.Log($"Adding {data.type} x{data.amount}");
+                Debug.Log($"Adding {data.type} x{_units}");
                 var expedition = NTO.Frontier.FrontierWorld.Instance;
                 if (expedition) expedition.state.pendingUnits = 0;
                 Inventory.Instance.AddItem(data.type, (_units + _bonus) * PlayerProgression.Instance.collectedAmountMultiplier);

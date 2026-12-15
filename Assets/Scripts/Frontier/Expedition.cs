@@ -13,6 +13,24 @@ namespace NTO.Frontier
     public enum Weather { Quiet, Meteor, Storm }
 
     [Serializable]
+    public sealed class MiningWeights
+    {
+        [Range(1,100)] public int wood=40, stone=30, iron=15, gold=10, diamond=5;
+
+        public int Weight(ItemType type)
+        {
+            switch(type)
+            {
+                case ItemType.Wood: return wood;
+                case ItemType.Stone: return stone;
+                case ItemType.Metal: return iron;
+                case ItemType.CrystalBlue: return gold;
+                default: return diamond;
+            }
+        }
+    }
+
+    [Serializable]
     public class Upgrades
     {
         [Range(0,5)] public int recall, cooling, capacity, efficiency, precision, focus, bonus, range, mining, flight, miners, couriers, cargo;
@@ -102,6 +120,10 @@ namespace NTO.Frontier
         public Role role;
         public Task task;
         public int id, group, target;
+        // Already paid units still occupy freight capacity until unloading.
+        public int credited;
+        public int Load => hold.Total + credited;
+        public bool grounded;
         public bool paused, recall, filter, selfDeliver;
         public ItemType priority;
         public Vector3 position, center;
@@ -125,6 +147,20 @@ namespace NTO.Frontier
         public bool hasReturn, hasBeacon;
         public Vector3 previous, beacon, impact;
         public Weather weather;
+        public bool stormDischarged;
+
+        public static int Yield(ItemType type, float roll)
+        {
+            // Cumulative probabilities for one and two units.
+            switch (type)
+            {
+                case ItemType.Wood: return roll < .35f ? 1 : roll < .75f ? 2 : 3;
+                case ItemType.Stone: return roll < .45f ? 1 : roll < .80f ? 2 : 3;
+                case ItemType.Metal: return roll < .60f ? 1 : roll < .90f ? 2 : 3;
+                case ItemType.CrystalBlue: return roll < .75f ? 1 : roll < .95f ? 2 : 3;
+                default: return roll < .85f ? 1 : roll < .98f ? 2 : 3;
+            }
+        }
         public string miningId;
         public float progress;
         public int streak;
@@ -147,7 +183,7 @@ namespace NTO.Frontier
                     s.remaining > s.initial || !Enum.IsDefined(typeof(ItemType),s.type)) return false;
             foreach (var d in fleet)
                 if (d == null || d.id <= 0 || !ids.Add(d.id) || d.id >= nextId || d.hold == null ||
-                    !d.hold.Valid() || !Enum.IsDefined(typeof(Role),d.role)) return false;
+                    d.credited < 0 || d.credited > 40 || !d.hold.Valid() || !Enum.IsDefined(typeof(Role),d.role)) return false;
             return true;
         }
 
@@ -186,6 +222,7 @@ namespace NTO.Frontier
                 d.center = center;
                 d.radius = radius;
                 d.group = group;
+                d.target = 0;
                 d.filter = preferred.HasValue;
                 d.priority = preferred.GetValueOrDefault();
                 d.recall = d.paused = false;
@@ -207,65 +244,117 @@ namespace NTO.Frontier
             return false;
         }
 
+        [NonSerialized] private Site[] candidates;
+        [NonSerialized] private System.Random routing;
+        private static readonly MiningWeights defaults = new MiningWeights();
+
+        public float TravelSpeed(Drone drone, Vector3 depot)
+        {
+            float speed = drone.role == Role.Hauler ? 6 + levels.flight * 3 : 6;
+            return (drone.position-depot).sqrMagnitude > 90*90 ? speed*(1+.2f*levels.range) : speed;
+        }
+
+        // Choose a resource once per route. More deposits of one type must not increase its weight.
+        private Site ChooseSite(Drone drone, int reserved, MiningWeights weights)
+        {
+            var current = Find(drone.target);
+            if (current != null && current.Available && current.id != reserved &&
+                (drone.group == 0 || current.group == drone.group)) return current;
+
+            candidates ??= new Site[Enum.GetValues(typeof(ItemType)).Length];
+            Array.Clear(candidates,0,candidates.Length);
+            Site busy = null;
+            foreach (var site in sites)
+            {
+                if (!site.Available || site.id == reserved || (drone.group != 0 && site.group != drone.group)) continue;
+                bool taken = false;
+                foreach (var other in fleet)
+                    if (other != drone && other.role == Role.Miner && other.target == site.id &&
+                        !other.paused && !other.grounded && !other.recall &&
+                        (other.task == Task.Searching || other.task == Task.Mining))
+                    { taken = true; break; }
+                float distance = (drone.position-site.point).sqrMagnitude;
+                if (taken)
+                {
+                    if (busy == null || distance < (drone.position-busy.point).sqrMagnitude) busy=site;
+                    continue;
+                }
+                int index=(int)site.type;
+                var nearest=candidates[index];
+                if (nearest==null || distance < (drone.position-nearest.point).sqrMagnitude) candidates[index]=site;
+            }
+
+            int total=0;
+            foreach (var site in candidates)
+            {
+                if (site==null) continue;
+                if (drone.filter && drone.priority==site.type) return site;
+                total+=Math.Max(1,weights.Weight(site.type));
+            }
+            if (total==0) return busy;
+            routing ??= new System.Random();
+            int roll=routing.Next(total);
+            foreach (var site in candidates)
+                if (site!=null && (roll-=Math.Max(1,weights.Weight(site.type)))<0) return site;
+            return null;
+        }
+
         public void TickFleet(float dt, Vector3 player, Vector3 depot, float recovery,
-            Action<Cue,Vector3> signal, int playerSite = 0)
+            Action<Cue,Vector3> signal, int playerSite = 0, Func<ItemType,bool> credit = null, MiningWeights weights = null)
         {
             if (dt <= 0) return;
             foreach (var d in fleet)
             {
+                if (d.grounded) continue;
                 if (d.paused) { d.task = Task.Paused; continue; }
-                int room = (d.role == Role.Hauler ? 20 : 6) + levels.cargo * 4 - d.hold.Total;
-                float step = dt * (d.role == Role.Hauler ? 6 + levels.flight * 3 : 6);
+                int room = (d.role == Role.Hauler ? 20 : 6) + levels.cargo * 4 - d.Load;
+                float step = dt * TravelSpeed(d,depot);
                 if (d.recall || ((d.role == Role.Hauler || d.selfDeliver) && room <= 0) || d.task == Task.Returning)
                 {
                     d.task = Task.Returning;
                     if (!Fly(d, depot, step)) continue;
-                    if (d.hold.Transfer(warehouse, int.MaxValue) > 0) signal?.Invoke(Cue.Unload, depot);
+                    int unloaded = d.hold.Transfer(warehouse, int.MaxValue) + d.credited;
+                    d.credited = 0;
+                    if (unloaded > 0) signal?.Invoke(Cue.Unload, depot);
                     d.paused = d.recall;
                     d.recall = false;
                     d.task = d.paused ? Task.Paused : Task.Searching;
                     continue;
                 }
-                float range = d.radius * (1 + levels.range * .2f);
                 float best = float.MaxValue;
                 if (d.role == Role.Hauler)
                 {
                     Drone source = null;
                     foreach (var m in fleet)
                     {
-                        if (m.role != Role.Miner || m.hold.Total == 0 || m.recall || (d.group != 0 && m.group != d.group) ||
-                            (m.position - d.center).sqrMagnitude > range * range) continue;
+                        if (m.role != Role.Miner || m.grounded || m.Load == 0 || m.recall || (d.group != 0 && m.group != d.group)) continue;
                         float dist = (m.position - d.position).sqrMagnitude;
                         if (dist < best) { best = dist; source = m; }
                     }
                     if (source == null)
                     {
-                        d.task = d.hold.Total > 0 ? Task.Returning : Task.Waiting;
+                        d.task = d.Load > 0 ? Task.Returning : Task.Waiting;
                         continue;
                     }
                     d.task = Task.Loading;
-                    if (Fly(d, source.position, step) && source.hold.Transfer(d.hold, room) > 0)
+                    if (Fly(d, source.position, step))
                     {
+                        int sent = source.hold.Transfer(d.hold, room);
+                        int prepaid = Math.Min(source.credited, room - sent);
+                        source.credited -= prepaid;
+                        d.credited += prepaid;
+                        if (sent + prepaid == 0) continue;
                         signal?.Invoke(Cue.Load, d.position);
                         d.task = Task.Returning;
                     }
                     continue;
                 }
                 if (room <= 0) { d.task = Task.Waiting; continue; }
-                Site selected = null;
-                foreach (var s in sites)
-                {
-                    if (!s.Available || s.id == playerSite || (d.group != 0 && s.group != d.group) ||
-                        (s.point - d.center).sqrMagnitude > range * range) continue;
-                    float score = (d.position - s.point).sqrMagnitude;
-                    foreach (var other in fleet)
-                        if (other != d && other.role == Role.Miner && other.target == s.id && !other.paused) score += 100000;
-                    if (d.filter && d.priority != s.type) score += 1e8f;
-                    if (score < best) { best = score; selected = s; }
-                }
+                Site selected = ChooseSite(d,playerSite,weights ?? defaults);
                 if (selected == null)
                 {
-                    d.task = d.selfDeliver && d.hold.Total > 0 ? Task.Returning : Task.Waiting;
+                    d.target = 0;
+                    d.task = d.selfDeliver && d.Load > 0 ? Task.Returning : Task.Waiting;
                     continue;
                 }
                 if (d.target != selected.id) { d.work = 0; d.target = selected.id; }
@@ -275,7 +364,13 @@ namespace NTO.Frontier
                 d.work += dt * (1 + .4f * levels.mining);
                 if (d.work < 2) continue;
                 d.work -= 2;
-                d.hold.counts[(int)selected.type] += Extract(selected, 1, recovery);
+                if (Extract(selected, 1, recovery) == 0) continue;
+                d.credited++;
+                if (credit == null || !credit(selected.type))
+                {
+                    d.credited--;
+                    d.hold.counts[(int)selected.type]++;
+                }
                 signal?.Invoke(Cue.Mining, d.position);
             }
         }

@@ -25,5 +25,5 @@ MonoBehaviour:
   floatHeight: 0.5
   vacuumTime: 1
   amount: 1
-  enemySpawnChance: 1
+  enemySpawnChance: 0.1
   maxSpawnCount: 1

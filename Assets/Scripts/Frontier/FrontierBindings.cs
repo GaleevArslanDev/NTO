@@ -55,7 +55,6 @@ namespace NTO.Frontier
             {
                 var spawn=depot.position+new Vector3(number*1.6f-1.6f,2,role==Role.Miner?2:-2);
                 var drone=state.Create(role,spawn);
-                drone.radius=90;
                 drone.center=depot.position;
                 number++;
             }
@@ -149,7 +148,7 @@ namespace NTO.Frontier
             if (Time.time<hudTime) return;
             hudTime=Time.time+.2f;
             var bag=Inventory.Instance;
-            if (bag && !story && (player.transform.position-depot.position).sqrMagnitude<225)
+            if (bag && !story)
             {
                 for(int i=0;i<state.warehouse.counts.Length;i++)
                 {

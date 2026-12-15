@@ -18,6 +18,9 @@ namespace NTO.Frontier
         public TMP_Text heading, title, footer;
         public TMP_Text[] ticks, rows;
         [Tooltip("Gork, Brook, Zol, Lip")] public Image[] markers;
+        public Image[] droneMarkers;
+        public TMP_Text droneHint;
+        private readonly float[] droneX = new float[6];
         public KeyCode toggle = KeyCode.H, deliver = KeyCode.J;
         [Min(.05f)] public float slideSeconds = .28f;
         [Range(4,40)] public float tabWidth = 16;
@@ -146,6 +149,33 @@ namespace NTO.Frontier
             }
         }
 
+        private void DrawDrones(Transform view,float yaw,float dx,bool ru)
+        {
+            if (!droneHint || droneMarkers == null) return;
+            var world = FrontierWorld.Instance;
+            int n=0;
+            if (world)
+            foreach (var drone in world.state.fleet)
+            {
+                if (!drone.grounded || n>=droneMarkers.Length || n>=droneX.Length) continue;
+                var dir=drone.position-view.position;
+                float angle=Mathf.DeltaAngle(yaw,Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg);
+                float x=Mathf.Clamp(angle,-60,60)*dx;
+                float step=x>0 ? -17 : 17;
+                for (int j=0;j<n;j++)
+                    if (Mathf.Abs(droneX[j]-x)<16) { x+=step; j=-1; }
+                droneX[n]=x;
+                var icon=droneMarkers[n++];
+                icon.enabled=true;
+                icon.color=drone.role==Role.Miner ? new Color(.2f,1,.92f) : new Color(1,.57f,.17f);
+                icon.rectTransform.anchoredPosition=new Vector2(x,-39);
+            }
+            for (int i=n;i<droneMarkers.Length;i++) droneMarkers[i].enabled=false;
+            droneHint.text=n==0 ? "" : world.NearbyDrone()!=null
+                ? (ru ? "[E] Поднять дрон" : "[E] Recover drone")
+                : (ru ? "Упавшие дроны   " : "Downed drones   ")+n;
+        }
+
         private void DrawCompass(Transform view)
         {
             float yaw = view.eulerAngles.y;
@@ -165,6 +195,7 @@ namespace NTO.Frontier
                 label.text = deg%45==0 ? (ru?Ru:En)[deg/45] : deg.ToString();
                 label.fontStyle = deg%45==0 ? FontStyles.Bold : FontStyles.Normal;
             }
+            DrawDrones(view,yaw,dx,ru);
             lastTick=tick;
             russian=ru;
             for (int i=0;i<markers.Length;i++)

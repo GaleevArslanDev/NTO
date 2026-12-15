@@ -34,6 +34,8 @@ namespace Gameplay.Characters.Player
                 _currentNpc = null;
                 return;
             }
+            var world = NTO.Frontier.FrontierWorld.Instance;
+            if (Input.GetKeyDown(interactionKey) && world && world.RecoverDrone()) return;
             CheckForNpc();
             bool canTalk = _currentReactiveNpc && _currentReactiveNpc.CanTalk;
             if (canTalk != _couldTalk) UpdateInteractionPrompt();

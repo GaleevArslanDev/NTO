@@ -1,0 +1,1111 @@
+{
+    "version": "1.0",
+    "saveName": "manual_Ручное сохранение 16-32_20261215_163211",
+    "timestamp": "2026-12-15 16:32:11",
+    "gameVersion": "1.0",
+    "screenshotData": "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",
+    "storyData": {
+        "isTutorialCompleted": true,
+        "isFinalCutscenePlayed": false,
+        "currentState": 7
+    },
+    "playerData": {
+        "playerID": 0,
+        "playerName": "Player",
+        "position": {
+            "x": 165.85580444335938,
+            "y": 3.425269842147827,
+            "z": 183.93142700195313
+        },
+        "rotation": {
+            "x": 0.0,
+            "y": 331.49920654296877,
+            "z": 0.0
+        },
+        "health": 70.0,
+        "level": 1,
+        "relationships": {
+            "dictionaryList": [
+                {
+                    "key": 1,
+                    "value": -14
+                },
+                {
+                    "key": 2,
+                    "value": 11
+                },
+                {
+                    "key": 3,
+                    "value": 14
+                },
+                {
+                    "key": 4,
+                    "value": 7
+                }
+            ]
+        },
+        "dialogueHistory": {
+            "dictionaryList": [
+                {
+                    "key": 3,
+                    "value": [
+                        {
+                            "dialogueTreeName": "ZolDialogue1",
+                            "nodeID": "start",
+                            "selectedOption": "Обещаю принести камень ×7 за 10 мин.",
+                            "timestamp": {
+                                "day": 2,
+                                "hour": 2,
+                                "minute": 21
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "ZolDialogue2",
+                            "nodeID": "start",
+                            "selectedOption": "Пусть Лип запишет мелодию.",
+                            "timestamp": {
+                                "day": 4,
+                                "hour": 22,
+                                "minute": 55
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "ZolDialogue3",
+                            "nodeID": "start",
+                            "selectedOption": "Сохрани дом для гостей.",
+                            "timestamp": {
+                                "day": 6,
+                                "hour": 15,
+                                "minute": 14
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "ZolDialogue4",
+                            "nodeID": "start",
+                            "selectedOption": "Перевезём их в мягкой корзине курьера.",
+                            "timestamp": {
+                                "day": 8,
+                                "hour": 12,
+                                "minute": 14
+                            },
+                            "flagsSet": []
+                        }
+                    ]
+                },
+                {
+                    "key": 4,
+                    "value": [
+                        {
+                            "dialogueTreeName": "LipDialogue1",
+                            "nodeID": "start",
+                            "selectedOption": "Обещаю принести камень ×6 за 10 мин.",
+                            "timestamp": {
+                                "day": 2,
+                                "hour": 2,
+                                "minute": 59
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "LipDialogue2",
+                            "nodeID": "start",
+                            "selectedOption": "Доведи проектор до конца.",
+                            "timestamp": {
+                                "day": 5,
+                                "hour": 3,
+                                "minute": 7
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "LipDialogue3",
+                            "nodeID": "start",
+                            "selectedOption": "Зол подскажет место для музея.",
+                            "timestamp": {
+                                "day": 6,
+                                "hour": 2,
+                                "minute": 39
+                            },
+                            "flagsSet": []
+                        }
+                    ]
+                },
+                {
+                    "key": 2,
+                    "value": [
+                        {
+                            "dialogueTreeName": "BrookDialogue1",
+                            "nodeID": "start",
+                            "selectedOption": "Обещаю принести металл ×6 за 10 мин.",
+                            "timestamp": {
+                                "day": 4,
+                                "hour": 10,
+                                "minute": 54
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "BrookDialogue2",
+                            "nodeID": "start",
+                            "selectedOption": "Лип проверит, сколько заряда осталось.",
+                            "timestamp": {
+                                "day": 6,
+                                "hour": 13,
+                                "minute": 36
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "BrookDialogue3",
+                            "nodeID": "start",
+                            "selectedOption": "Спросим Горка, как он плетёт лямки.",
+                            "timestamp": {
+                                "day": 7,
+                                "hour": 14,
+                                "minute": 0
+                            },
+                            "flagsSet": []
+                        },
+                        {
+                            "dialogueTreeName": "BrookDialogue4",
+                            "nodeID": "start",
+                            "selectedOption": "Настроим мотор по образцу моего добытчика.",
+                            "timestamp": {
+                                "day": 8,
+                                "hour": 13,
+                                "minute": 54
+                            },
+                            "flagsSet": []
+                        }
+                    ]
+                },
+                {
+                    "key": 1,
+                    "value": [
+                        {
+                            "dialogueTreeName": "GorkDialogue1",
+                            "nodeID": "start",
+                            "selectedOption": "Пущу на балки древесину с моей фермы.",
+                            "timestamp": {
+                                "day": 8,
+                                "hour": 14,
+                                "minute": 47
+                            },
+                            "flagsSet": []
+                        }
+                    ]
+                }
+            ]
+        },
+        "dialogueFlags": [],
+        "progression": {
+            "damageMultiplier": 1.0,
+            "fireRateMultiplier": 1.0,
+            "miningSpeedMultiplier": 1.0,
+            "inventoryCapacity": 50,
+            "collectionRangeMultiplier": 1.0,
+            "unlockedTechs": {
+                "dictionaryList": []
+            }
+        }
+    },
+    "worldData": {
+        "currentDay": 9,
+        "currentHour": 9,
+        "currentMinute": 7,
+        "timeTimer": 0.0
+    },
+    "npcsData": [
+        {
+            "npcID": 4,
+            "npcName": "questgiver",
+            "currentState": 0,
+            "relationships": {
+                "dictionaryList": [
+                    {
+                        "key": 0,
+                        "value": 7
+                    }
+                ]
+            },
+            "memories": [
+                {
+                    "memoryText": "Изменение отношений с игроком: -5",
+                    "relationshipImpact": -5,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 0,
+                        "minute": 5
+                    }
+                },
+                {
+                    "memoryText": "Игрок проигнорировал мой зов",
+                    "relationshipImpact": -5,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 0,
+                        "minute": 5
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 4",
+                    "relationshipImpact": 4,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 12,
+                        "minute": 14
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 2",
+                    "relationshipImpact": 2,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 13,
+                        "minute": 54
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 2",
+                    "relationshipImpact": 2,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 14,
+                        "minute": 47
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: -5",
+                    "relationshipImpact": -5,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 9,
+                        "hour": 4,
+                        "minute": 41
+                    }
+                },
+                {
+                    "memoryText": "Игрок проигнорировал мой зов",
+                    "relationshipImpact": -5,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 9,
+                        "hour": 4,
+                        "minute": 41
+                    }
+                }
+            ],
+            "currentDialogueIndex": 3,
+            "canCall": false,
+            "lastCallTime": 437.782470703125,
+            "cooldownLeft": 122.00918579101563,
+            "behaviourData": {
+                "position": {
+                    "x": 153.94522094726563,
+                    "y": 2.386845827102661,
+                    "z": 208.21347045898438
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 165.51657104492188,
+                    "z": 0.0
+                },
+                "currentState": 1,
+                "currentActivity": {
+                    "type": 0,
+                    "location": {
+                        "x": 154.0,
+                        "y": 4.0,
+                        "z": 208.0
+                    },
+                    "targetNpc": "",
+                    "duration": 60.0,
+                    "remainingTime": 0.0
+                }
+            }
+        },
+        {
+            "npcID": 1,
+            "npcName": "farmer",
+            "currentState": 0,
+            "relationships": {
+                "dictionaryList": [
+                    {
+                        "key": 0,
+                        "value": -14
+                    }
+                ]
+            },
+            "memories": [
+                {
+                    "memoryText": "Изменение отношений с игроком: 4",
+                    "relationshipImpact": 4,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 7,
+                        "hour": 14,
+                        "minute": 0
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 2",
+                    "relationshipImpact": 2,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 12,
+                        "minute": 14
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 4",
+                    "relationshipImpact": 4,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 13,
+                        "minute": 54
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 9",
+                    "relationshipImpact": 9,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 14,
+                        "minute": 47
+                    }
+                }
+            ],
+            "currentDialogueIndex": 1,
+            "canCall": false,
+            "lastCallTime": 490.08697509765627,
+            "cooldownLeft": 0.0,
+            "behaviourData": {
+                "position": {
+                    "x": 172.0,
+                    "y": 3.145573139190674,
+                    "z": 179.0
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 180.0,
+                    "z": 0.0
+                },
+                "currentState": 1,
+                "currentActivity": {
+                    "type": 0,
+                    "location": {
+                        "x": 172.0,
+                        "y": 4.0,
+                        "z": 179.0
+                    },
+                    "targetNpc": "",
+                    "duration": 60.0,
+                    "remainingTime": 0.0
+                }
+            }
+        },
+        {
+            "npcID": 3,
+            "npcName": "mayor",
+            "currentState": 0,
+            "relationships": {
+                "dictionaryList": [
+                    {
+                        "key": 0,
+                        "value": 14
+                    }
+                ]
+            },
+            "memories": [
+                {
+                    "memoryText": "Изменение отношений с игроком: -5",
+                    "relationshipImpact": -5,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 7,
+                        "hour": 14,
+                        "minute": 16
+                    }
+                },
+                {
+                    "memoryText": "Игрок проигнорировал мой зов",
+                    "relationshipImpact": -5,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 7,
+                        "hour": 14,
+                        "minute": 16
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 9",
+                    "relationshipImpact": 9,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 12,
+                        "minute": 14
+                    }
+                }
+            ],
+            "currentDialogueIndex": 4,
+            "canCall": false,
+            "lastCallTime": 464.1866455078125,
+            "cooldownLeft": 0.0,
+            "behaviourData": {
+                "position": {
+                    "x": 168.79998779296876,
+                    "y": 3.990689516067505,
+                    "z": 189.0
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 86.16011047363281,
+                    "z": 0.0
+                },
+                "currentState": 1,
+                "currentActivity": {
+                    "type": 0,
+                    "location": {
+                        "x": 168.8000030517578,
+                        "y": 5.0,
+                        "z": 189.0
+                    },
+                    "targetNpc": "",
+                    "duration": 60.0,
+                    "remainingTime": 0.0
+                }
+            }
+        },
+        {
+            "npcID": 2,
+            "npcName": "blacksmith",
+            "currentState": 0,
+            "relationships": {
+                "dictionaryList": [
+                    {
+                        "key": 0,
+                        "value": 11
+                    }
+                ]
+            },
+            "memories": [
+                {
+                    "memoryText": "Изменение отношений с игроком: 1",
+                    "relationshipImpact": 1,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 7,
+                        "hour": 14,
+                        "minute": 0
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 9",
+                    "relationshipImpact": 9,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 13,
+                        "minute": 54
+                    }
+                },
+                {
+                    "memoryText": "Изменение отношений с игроком: 4",
+                    "relationshipImpact": 4,
+                    "sourceNpc": "System",
+                    "timestamp": {
+                        "day": 8,
+                        "hour": 14,
+                        "minute": 47
+                    }
+                }
+            ],
+            "currentDialogueIndex": 4,
+            "canCall": true,
+            "lastCallTime": 300.97442626953127,
+            "cooldownLeft": 0.0,
+            "behaviourData": {
+                "position": {
+                    "x": 150.2215576171875,
+                    "y": 2.914121627807617,
+                    "z": 160.005615234375
+                },
+                "rotation": {
+                    "x": 0.0,
+                    "y": 268.54656982421877,
+                    "z": 0.0
+                },
+                "currentState": 1,
+                "currentActivity": {
+                    "type": 0,
+                    "location": {
+                        "x": 150.0,
+                        "y": 4.0,
+                        "z": 160.0
+                    },
+                    "targetNpc": "",
+                    "duration": 60.0,
+                    "remainingTime": 0.0
+                }
+            }
+        }
+    ],
+    "farmManagerData": {
+        "hasSnapshot": true,
+        "farmPlots": [
+            {
+                "plotId": "passive_Stone",
+                "resourceType": 2,
+                "productionRate": 1.0,
+                "isActive": true,
+                "timer": 41.0,
+                "accumulatedAmount": 10
+            },
+            {
+                "plotId": "passive_Wood",
+                "resourceType": 3,
+                "productionRate": 1.0,
+                "isActive": true,
+                "timer": 40.0,
+                "accumulatedAmount": 10
+            }
+        ]
+    },
+    "buildingData": {
+        "buildingLevels": {
+            "dictionaryList": [
+                {
+                    "key": "farm",
+                    "value": 0
+                },
+                {
+                    "key": "Forge",
+                    "value": 0
+                },
+                {
+                    "key": "tasks",
+                    "value": 0
+                }
+            ]
+        },
+        "unlockedBuildings": {
+            "dictionaryList": []
+        },
+        "townHallLevel": 0,
+        "unlockedTechTier": 1,
+        "farmPlots": {
+            "dictionaryList": [
+                {
+                    "key": "passive_Stone",
+                    "value": {
+                        "plotId": "passive_Stone",
+                        "resourceType": 2,
+                        "productionRate": 1.0,
+                        "isActive": true,
+                        "timer": 41.0
+                    }
+                },
+                {
+                    "key": "passive_Wood",
+                    "value": {
+                        "plotId": "passive_Wood",
+                        "resourceType": 3,
+                        "productionRate": 1.0,
+                        "isActive": true,
+                        "timer": 40.0
+                    }
+                }
+            ]
+        }
+    },
+    "techData": {
+        "unlockedNodes": {
+            "dictionaryList": [
+                {
+                    "key": "damage_1",
+                    "value": false
+                },
+                {
+                    "key": "damage_2",
+                    "value": false
+                },
+                {
+                    "key": "damage_3",
+                    "value": false
+                },
+                {
+                    "key": "collection_range_1",
+                    "value": false
+                },
+                {
+                    "key": "collection_range_2",
+                    "value": false
+                },
+                {
+                    "key": "collection_range_3",
+                    "value": false
+                },
+                {
+                    "key": "inventory_50",
+                    "value": false
+                },
+                {
+                    "key": "inventory_100",
+                    "value": false
+                },
+                {
+                    "key": "inventory_200",
+                    "value": false
+                },
+                {
+                    "key": "mining_speed_1",
+                    "value": false
+                },
+                {
+                    "key": "mining_speed_2",
+                    "value": false
+                },
+                {
+                    "key": "mining_speed_3",
+                    "value": false
+                },
+                {
+                    "key": "resource_collection1",
+                    "value": false
+                },
+                {
+                    "key": "resource_collection2",
+                    "value": false
+                },
+                {
+                    "key": "resource_collection3",
+                    "value": false
+                },
+                {
+                    "key": "front_capacity_1",
+                    "value": false
+                },
+                {
+                    "key": "front_capacity_2",
+                    "value": false
+                },
+                {
+                    "key": "front_capacity_3",
+                    "value": false
+                },
+                {
+                    "key": "front_efficiency_1",
+                    "value": false
+                },
+                {
+                    "key": "front_efficiency_2",
+                    "value": false
+                },
+                {
+                    "key": "front_efficiency_3",
+                    "value": false
+                },
+                {
+                    "key": "front_cooling_1",
+                    "value": false
+                },
+                {
+                    "key": "front_cooling_2",
+                    "value": false
+                },
+                {
+                    "key": "front_cooling_3",
+                    "value": false
+                },
+                {
+                    "key": "front_precision_1",
+                    "value": false
+                },
+                {
+                    "key": "front_precision_2",
+                    "value": false
+                },
+                {
+                    "key": "front_precision_3",
+                    "value": false
+                },
+                {
+                    "key": "front_focus_1",
+                    "value": false
+                },
+                {
+                    "key": "front_focus_2",
+                    "value": false
+                },
+                {
+                    "key": "front_focus_3",
+                    "value": false
+                },
+                {
+                    "key": "front_bonus_1",
+                    "value": false
+                },
+                {
+                    "key": "front_bonus_2",
+                    "value": false
+                },
+                {
+                    "key": "front_bonus_3",
+                    "value": false
+                },
+                {
+                    "key": "front_recall_1",
+                    "value": false
+                },
+                {
+                    "key": "front_recall_2",
+                    "value": false
+                },
+                {
+                    "key": "front_recall_3",
+                    "value": false
+                },
+                {
+                    "key": "front_recall_4",
+                    "value": false
+                },
+                {
+                    "key": "front_recall_5",
+                    "value": false
+                },
+                {
+                    "key": "passive_crystal_red",
+                    "value": false
+                },
+                {
+                    "key": "passive_crystal_red1",
+                    "value": false
+                },
+                {
+                    "key": "passive_crystal_red2",
+                    "value": false
+                },
+                {
+                    "key": "passive_wood",
+                    "value": true
+                },
+                {
+                    "key": "passive_wood1",
+                    "value": false
+                },
+                {
+                    "key": "passive_wood2",
+                    "value": false
+                },
+                {
+                    "key": "passive_metal",
+                    "value": false
+                },
+                {
+                    "key": "passive_metal1",
+                    "value": false
+                },
+                {
+                    "key": "passive_metal2",
+                    "value": false
+                },
+                {
+                    "key": "passive_stone",
+                    "value": true
+                },
+                {
+                    "key": "passive_stone1",
+                    "value": false
+                },
+                {
+                    "key": "passive_stone2",
+                    "value": false
+                },
+                {
+                    "key": "passive_gold",
+                    "value": false
+                },
+                {
+                    "key": "passive_gold1",
+                    "value": false
+                },
+                {
+                    "key": "passive_gold2",
+                    "value": false
+                },
+                {
+                    "key": "front_miners_1",
+                    "value": true
+                },
+                {
+                    "key": "front_miners_2",
+                    "value": false
+                },
+                {
+                    "key": "front_miners_3",
+                    "value": false
+                },
+                {
+                    "key": "front_mining_1",
+                    "value": false
+                },
+                {
+                    "key": "front_mining_2",
+                    "value": false
+                },
+                {
+                    "key": "front_mining_3",
+                    "value": false
+                },
+                {
+                    "key": "front_couriers_1",
+                    "value": true
+                },
+                {
+                    "key": "front_couriers_2",
+                    "value": false
+                },
+                {
+                    "key": "front_couriers_3",
+                    "value": false
+                },
+                {
+                    "key": "front_flight_1",
+                    "value": false
+                },
+                {
+                    "key": "front_flight_2",
+                    "value": false
+                },
+                {
+                    "key": "front_flight_3",
+                    "value": false
+                },
+                {
+                    "key": "front_range_1",
+                    "value": false
+                },
+                {
+                    "key": "front_range_2",
+                    "value": false
+                },
+                {
+                    "key": "front_range_3",
+                    "value": false
+                },
+                {
+                    "key": "front_cargo_1",
+                    "value": false
+                },
+                {
+                    "key": "front_cargo_2",
+                    "value": false
+                },
+                {
+                    "key": "front_cargo_3",
+                    "value": false
+                }
+            ]
+        },
+        "frontier": "{\"seeded\":true,\"pendingUnits\":0,\"pendingType\":4,\"version\":1,\"nextId\":60,\"levels\":{\"recall\":0,\"cooling\":0,\"capacity\":0,\"efficiency\":0,\"precision\":0,\"focus\":0,\"bonus\":0,\"range\":0,\"mining\":0,\"flight\":0,\"miners\":1,\"couriers\":1,\"cargo\":0},\"tool\":{\"heat\":0.0,\"delay\":0.0,\"lockLeft\":0.0},\"warehouse\":{\"counts\":[0,0,0,0,33]},\"sites\":[{\"id\":1,\"group\":1,\"stage\":0,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":191.13211059570313,\"y\":2.9180831909179689,\"z\":183.72145080566407},\"type\":0,\"recovery\":202.08815002441407,\"hidden\":false},{\"id\":2,\"group\":1,\"stage\":1,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":194.90545654296876,\"y\":3.4603042602539064,\"z\":190.7001190185547},\"type\":0,\"recovery\":285.9792785644531,\"hidden\":false},{\"id\":3,\"group\":1,\"stage\":2,\"remaining\":0,\"initial\":3,\"kind\":0,\"point\":{\"x\":190.07708740234376,\"y\":3.4624252319335939,\"z\":190.7158203125},\"type\":0,\"recovery\":209.2356719970703,\"hidden\":false},{\"id\":4,\"group\":1,\"stage\":3,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":200.6920623779297,\"y\":4.093101501464844,\"z\":186.46571350097657},\"type\":0,\"recovery\":289.1619567871094,\"hidden\":false},{\"id\":5,\"group\":1,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":184.61019897460938,\"y\":3.497528076171875,\"z\":184.2758026123047},\"type\":0,\"recovery\":199.0113983154297,\"hidden\":false},{\"id\":6,\"group\":6,\"stage\":0,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":159.78306579589845,\"y\":2.8932418823242189,\"z\":213.6885528564453},\"type\":1,\"recovery\":-3.9350006580352785,\"hidden\":false},{\"id\":7,\"group\":6,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":1,\"point\":{\"x\":169.76145935058595,\"y\":3.2191085815429689,\"z\":219.2096710205078},\"type\":1,\"recovery\":-21.34392547607422,\"hidden\":false},{\"id\":8,\"group\":6,\"stage\":2,\"remaining\":0,\"initial\":2,\"kind\":1,\"point\":{\"x\":170.9490203857422,\"y\":2.8932418823242189,\"z\":208.7089080810547},\"type\":1,\"recovery\":77.4946517944336,\"hidden\":false},{\"id\":9,\"group\":6,\"stage\":3,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":166.6734161376953,\"y\":1.819427490234375,\"z\":222.6187286376953},\"type\":1,\"recovery\":-7.816764831542969,\"hidden\":false},{\"id\":10,\"group\":6,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":1,\"point\":{\"x\":161.7185516357422,\"y\":2.8932418823242189,\"z\":209.01828002929688},\"type\":1,\"recovery\":458.2262878417969,\"hidden\":false},{\"id\":11,\"group\":11,\"stage\":0,\"remaining\":0,\"initial\":2,\"kind\":2,\"point\":{\"x\":130.9573211669922,\"y\":1.5658416748046876,\"z\":196.47683715820313},\"type\":2,\"recovery\":163.31028747558595,\"hidden\":false},{\"id\":12,\"group\":11,\"stage\":1,\"remaining\":0,\"initial\":1,\"kind\":2,\"point\":{\"x\":136.1370849609375,\"y\":1.4819412231445313,\"z\":199.25454711914063},\"type\":2,\"recovery\":166.2787628173828,\"hidden\":false},{\"id\":13,\"group\":11,\"stage\":2,\"remaining\":0,\"initial\":3,\"kind\":2,\"point\":{\"x\":119.96759033203125,\"y\":8.673622131347657,\"z\":203.10357666015626},\"type\":2,\"recovery\":175.28575134277345,\"hidden\":false},{\"id\":14,\"group\":14,\"stage\":0,\"remaining\":0,\"initial\":1,\"kind\":3,\"point\":{\"x\":118.42448425292969,\"y\":1.5400161743164063,\"z\":163.34463500976563},\"type\":4,\"recovery\":313.1929626464844,\"hidden\":false},{\"id\":15,\"group\":14,\"stage\":1,\"remaining\":0,\"initial\":1,\"kind\":3,\"point\":{\"x\":132.6531524658203,\"y\":2.025360107421875,\"z\":167.17861938476563},\"type\":1,\"recovery\":187.95774841308595,\"hidden\":false},{\"id\":16,\"group\":14,\"stage\":2,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":126.46928405761719,\"y\":1.9823684692382813,\"z\":161.6800079345703},\"type\":3,\"recovery\":227.0188751220703,\"hidden\":false},{\"id\":17,\"group\":14,\"stage\":3,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":128.38914489746095,\"y\":1.619140625,\"z\":169.2965850830078},\"type\":2,\"recovery\":185.1988983154297,\"hidden\":false},{\"id\":18,\"group\":14,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":3,\"point\":{\"x\":131.58546447753907,\"y\":2.5436935424804689,\"z\":162.07298278808595},\"type\":1,\"recovery\":222.10902404785157,\"hidden\":false},{\"id\":19,\"group\":19,\"stage\":0,\"remaining\":0,\"initial\":2,\"kind\":0,\"point\":{\"x\":164.43202209472657,\"y\":2.490386962890625,\"z\":149.18634033203126},\"type\":4,\"recovery\":242.94676208496095,\"hidden\":false},{\"id\":20,\"group\":19,\"stage\":1,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":171.03717041015626,\"y\":2.6014480590820314,\"z\":143.7081298828125},\"type\":4,\"recovery\":246.33053588867188,\"hidden\":false},{\"id\":21,\"group\":19,\"stage\":2,\"remaining\":0,\"initial\":1,\"kind\":0,\"point\":{\"x\":170.52896118164063,\"y\":2.6156082153320314,\"z\":157.00003051757813},\"type\":4,\"recovery\":277.09271240234377,\"hidden\":false},{\"id\":22,\"group\":19,\"stage\":3,\"remaining\":0,\"initial\":2,\"kind\":0,\"point\":{\"x\":175.29327392578126,\"y\":2.490386962890625,\"z\":151.36582946777345},\"type\":4,\"recovery\":251.85340881347657,\"hidden\":false},{\"id\":23,\"group\":19,\"stage\":4,\"remaining\":0,\"initial\":3,\"kind\":0,\"point\":{\"x\":165.98184204101563,\"y\":2.5509490966796877,\"z\":154.03469848632813},\"type\":4,\"recovery\":303.0848083496094,\"hidden\":false},{\"id\":24,\"group\":24,\"stage\":0,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":112.77377319335938,\"y\":2.1169281005859377,\"z\":291.1594543457031},\"type\":3,\"recovery\":-0.06688353419303894,\"hidden\":false},{\"id\":25,\"group\":24,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":119.14134216308594,\"y\":2.8485641479492189,\"z\":311.4730224609375},\"type\":3,\"recovery\":0.0,\"hidden\":false},{\"id\":26,\"group\":24,\"stage\":2,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":131.12965393066407,\"y\":1.5858612060546876,\"z\":306.4798583984375},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":27,\"group\":24,\"stage\":3,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":109.70880126953125,\"y\":1.9622650146484376,\"z\":305.4514465332031},\"type\":2,\"recovery\":0.0,\"hidden\":false},{\"id\":28,\"group\":24,\"stage\":4,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":125.80549621582031,\"y\":1.2731246948242188,\"z\":298.05560302734377},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":29,\"group\":24,\"stage\":5,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":114.89547729492188,\"y\":2.2401962280273439,\"z\":307.96429443359377},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":30,\"group\":30,\"stage\":0,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":99.91693115234375,\"y\":1.8307266235351563,\"z\":296.58770751953127},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":31,\"group\":30,\"stage\":1,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":94.3162612915039,\"y\":2.0557479858398439,\"z\":292.39727783203127},\"type\":3,\"recovery\":0.0,\"hidden\":false},{\"id\":32,\"group\":30,\"stage\":2,\"remaining\":1,\"initial\":1,\"kind\":3,\"point\":{\"x\":88.85397338867188,\"y\":2.5197677612304689,\"z\":305.71539306640627},\"type\":1,\"recovery\":0.0,\"hidden\":false},{\"id\":33,\"group\":30,\"stage\":3,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":80.71974182128906,\"y\":1.6967315673828126,\"z\":290.09881591796877},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":34,\"group\":30,\"stage\":4,\"remaining\":2,\"initial\":2,\"kind\":3,\"point\":{\"x\":92.79533386230469,\"y\":2.4724884033203127,\"z\":304.78515625},\"type\":2,\"recovery\":-44.97279739379883,\"hidden\":false},{\"id\":35,\"group\":30,\"stage\":5,\"remaining\":3,\"initial\":3,\"kind\":3,\"point\":{\"x\":96.68827819824219,\"y\":1.9648208618164063,\"z\":301.8592224121094},\"type\":0,\"recovery\":0.0,\"hidden\":false},{\"id\":36,\"group\":36,\"stage\":0,\"remaining\":4,\"initial\":4,\"kind\":1,\"point\":{\"x\":241.0250701904297,\"y\":1.9402008056640626,\"z\":148.90576171875},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":37,\"group\":36,\"stage\":1,\"remaining\":7,\"initial\":7,\"kind\":1,\"point\":{\"x\":247.6456298828125,\"y\":1.331207275390625,\"z\":150.75653076171876},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":38,\"group\":36,\"stage\":2,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":246.21096801757813,\"y\":1.8262176513671876,\"z\":159.21571350097657},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":39,\"group\":36,\"stage\":3,\"remaining\":0,\"initial\":1,\"kind\":1,\"point\":{\"x\":242.5247039794922,\"y\":1.9528274536132813,\"z\":157.4520263671875},\"type\":4,\"recovery\":415.072021484375,\"hidden\":false},{\"id\":40,\"group\":36,\"stage\":4,\"remaining\":0,\"initial\":1,\"kind\":1,\"point\":{\"x\":234.09812927246095,\"y\":3.4063796997070314,\"z\":156.69227600097657},\"type\":4,\"recovery\":411.6929626464844,\"hidden\":false},{\"id\":41,\"group\":36,\"stage\":5,\"remaining\":0,\"initial\":2,\"kind\":1,\"point\":{\"x\":225.80894470214845,\"y\":4.431205749511719,\"z\":157.33619689941407},\"type\":4,\"recovery\":337.4312744140625,\"hidden\":false},{\"id\":42,\"group\":36,\"stage\":6,\"remaining\":6,\"initial\":6,\"kind\":1,\"point\":{\"x\":246.32986450195313,\"y\":1.2746047973632813,\"z\":154.61685180664063},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":43,\"group\":36,\"stage\":7,\"remaining\":0,\"initial\":1,\"kind\":1,\"point\":{\"x\":232.36871337890626,\"y\":3.676849365234375,\"z\":160.928955078125},\"type\":4,\"recovery\":346.50494384765627,\"hidden\":false},{\"id\":44,\"group\":36,\"stage\":8,\"remaining\":0,\"initial\":2,\"kind\":1,\"point\":{\"x\":241.1947021484375,\"y\":2.5736312866210939,\"z\":164.02085876464845},\"type\":4,\"recovery\":405.04779052734377,\"hidden\":false},{\"id\":45,\"group\":36,\"stage\":9,\"remaining\":0,\"initial\":3,\"kind\":1,\"point\":{\"x\":229.63311767578126,\"y\":2.8722686767578127,\"z\":140.56956481933595},\"type\":4,\"recovery\":435.00604248046877,\"hidden\":false},{\"id\":47,\"group\":47,\"stage\":0,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":185.3993682861328,\"y\":18.65644073486328,\"z\":253.00387573242188},\"type\":1,\"recovery\":7.804515838623047,\"hidden\":false},{\"id\":48,\"group\":47,\"stage\":1,\"remaining\":0,\"initial\":2,\"kind\":3,\"point\":{\"x\":198.93995666503907,\"y\":22.58913803100586,\"z\":258.9810791015625},\"type\":0,\"recovery\":14.331634521484375,\"hidden\":false},{\"id\":50,\"group\":50,\"stage\":0,\"remaining\":2,\"initial\":2,\"kind\":1,\"point\":{\"x\":101.48812866210938,\"y\":1.6679611206054688,\"z\":301.0989685058594},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":51,\"group\":50,\"stage\":1,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":109.80587005615235,\"y\":1.8683853149414063,\"z\":301.1853332519531},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":52,\"group\":50,\"stage\":2,\"remaining\":3,\"initial\":3,\"kind\":1,\"point\":{\"x\":111.68114471435547,\"y\":4.012596130371094,\"z\":317.00238037109377},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":53,\"group\":50,\"stage\":3,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":103.34243774414063,\"y\":1.82257080078125,\"z\":293.432861328125},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":54,\"group\":50,\"stage\":4,\"remaining\":3,\"initial\":3,\"kind\":1,\"point\":{\"x\":98.26786041259766,\"y\":3.1422195434570314,\"z\":316.26788330078127},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":55,\"group\":50,\"stage\":5,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":95.37953186035156,\"y\":2.7145919799804689,\"z\":313.47613525390627},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":56,\"group\":50,\"stage\":6,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":115.07917785644531,\"y\":1.6466140747070313,\"z\":301.42578125},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":57,\"group\":50,\"stage\":7,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":105.64283752441406,\"y\":1.654693603515625,\"z\":303.20196533203127},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":58,\"group\":50,\"stage\":8,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":109.28886413574219,\"y\":1.6212005615234376,\"z\":297.0586853027344},\"type\":4,\"recovery\":0.0,\"hidden\":false},{\"id\":59,\"group\":50,\"stage\":9,\"remaining\":1,\"initial\":1,\"kind\":1,\"point\":{\"x\":107.48118591308594,\"y\":3.8655853271484377,\"z\":315.35595703125},\"type\":4,\"recovery\":0.0,\"hidden\":false}],\"fleet\":[{\"role\":0,\"task\":0,\"id\":46,\"group\":0,\"target\":6,\"credited\":0,\"grounded\":false,\"paused\":false,\"recall\":false,\"filter\":false,\"selfDeliver\":false,\"priority\":0,\"position\":{\"x\":160.5314483642578,\"y\":4.893241882324219,\"z\":211.88275146484376},\"center\":{\"x\":157.0,\"y\":4.909969329833984,\"z\":182.00001525878907},\"radius\":90.0,\"work\":0.0,\"hold\":{\"counts\":[0,0,0,0,0]}},{\"role\":1,\"task\":2,\"id\":49,\"group\":0,\"target\":0,\"credited\":0,\"grounded\":false,\"paused\":false,\"recall\":false,\"filter\":false,\"selfDeliver\":false,\"priority\":0,\"position\":{\"x\":157.0019989013672,\"y\":6.909111976623535,\"z\":182.01150512695313},\"center\":{\"x\":157.0,\"y\":4.909969329833984,\"z\":182.00001525878907},\"radius\":90.0,\"work\":0.0,\"hold\":{\"counts\":[0,0,0,0,0]}}],\"recallCooldown\":0.0,\"eventTimer\":1.0379784107208253,\"eventDuration\":6.0,\"hasReturn\":false,\"hasBeacon\":false,\"previous\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"beacon\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"impact\":{\"x\":153.8482666015625,\"y\":4.903327941894531,\"z\":267.1839599609375},\"weather\":0,\"stormDischarged\":false,\"miningId\":\"\",\"progress\":0.0,\"streak\":0,\"missed\":false}",
+        "unlockedTrees": []
+    },
+    "inventoryData": {
+        "items": {
+            "dictionaryList": [
+                {
+                    "key": "Stone",
+                    "value": 17
+                },
+                {
+                    "key": "Metal",
+                    "value": 50
+                },
+                {
+                    "key": "Wood",
+                    "value": 22
+                },
+                {
+                    "key": "CrystalBlue",
+                    "value": 49
+                },
+                {
+                    "key": "CrystalRed",
+                    "value": 30
+                }
+            ]
+        },
+        "gold": 100,
+        "capacity": 50
+    },
+    "enemiesData": [],
+    "questData": {
+        "journal": {
+            "bonds": [
+                {
+                    "npc": 3,
+                    "sympathy": 20,
+                    "trust": 22,
+                    "respect": 18,
+                    "mood": 21
+                },
+                {
+                    "npc": 4,
+                    "sympathy": 21,
+                    "trust": 24,
+                    "respect": 22,
+                    "mood": 23
+                },
+                {
+                    "npc": 2,
+                    "sympathy": 14,
+                    "trust": 21,
+                    "respect": 15,
+                    "mood": 11
+                },
+                {
+                    "npc": 1,
+                    "sympathy": 10,
+                    "trust": 12,
+                    "respect": 15,
+                    "mood": 7
+                }
+            ],
+            "promises": [],
+            "answered": [
+                "ZolDialogue1",
+                "LipDialogue1",
+                "BrookDialogue1",
+                "ZolDialogue2",
+                "LipDialogue2",
+                "LipDialogue3",
+                "BrookDialogue2",
+                "ZolDialogue3",
+                "BrookDialogue3",
+                "ZolDialogue4",
+                "BrookDialogue4",
+                "GorkDialogue1"
+            ],
+            "collapsed": false,
+            "delivered": 3,
+            "expired": 0
+        },
+        "activeQuests": [
+            "lip_cool"
+        ],
+        "completedQuests": [
+            "gather_wood_1",
+            "lip_word",
+            "lip_neighbor",
+            "kill_beetles_1",
+            "lip_farm",
+            "lip_miner",
+            "lip_courier"
+        ],
+        "questProgress": {
+            "dictionaryList": [
+                {
+                    "key": "lip_cool",
+                    "value": {
+                        "currentKills": 0,
+                        "gatheredResources": {
+                            "dictionaryList": []
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "collectedResourceIds": [
+        "217,556_3,257_141,998",
+        "213,859_4,26_146,239",
+        "213,503_4,247_150,783",
+        "228,288_5,199_182,887",
+        "162,562_4,973_90,016",
+        "143,316_2,13_237,148",
+        "146,715_3,61_252,637",
+        "131,866_1,024_260,147",
+        "135,003_2,311_271,736",
+        "122,997_1,514_273,726",
+        "129,878_2,13_283,543",
+        "129,25_1,852_294,9",
+        "129,024_1,899_302,718",
+        "119,143_2,099_291,979",
+        "108,747_2,29_280,805",
+        "102,419_1,618_274,396",
+        "95,431_1,635_277,761",
+        "99,23799_2,41_284,189",
+        "94,66499_2,16_287,334",
+        "56,83101_1,166_289,536",
+        "62,88701_1,951_298,383",
+        "55,94701_1,579_296,308",
+        "50,142_1,355_290,932",
+        "52,77699_0,9289999_281,499",
+        "64,006_1,165_281,785",
+        "71,73201_0,8319998_285,544",
+        "72,853_2,108_294,813",
+        "76,411_1,603_290,222",
+        "78,985_2,089_294,243",
+        "80,784_2,275_296,643",
+        "95,049_2,564_306,596",
+        "93,804_2,05_299,231",
+        "102,896_1,804_293,947",
+        "103,296_2,072_288,904",
+        "101,46_0,6400003_265,681",
+        "156,994_1,583_226,487",
+        "142,524_2,683_259,933",
+        "156,031_3,853_252,088",
+        "209,484_3,55_192,031",
+        "212,244_3,867_204,06",
+        "218,78_4,793_200,333",
+        "219,745_5,663_187,492",
+        "228,231_5,162_194,235",
+        "153,97_2,79_241,797",
+        "137,757_2,365_247,442",
+        "127,983_1,479_267,553",
+        "100,579_4,47_254,171",
+        "115,881_0,5710001_260,106",
+        "206,93_2,95_187,56",
+        "219,317_5,54_195,285",
+        "232,021_3,718_163,272",
+        "229,433_4,113_170,044",
+        "230,98_3,948_172,166"
+    ],
+    "settingsData": {
+        "language": "ru-RU",
+        "masterVolume": 1.0,
+        "musicVolume": 0.800000011920929,
+        "sfxVolume": 1.0,
+        "fullscreen": true,
+        "resolutionWidth": 1920,
+        "resolutionHeight": 1080,
+        "refreshNumerator": 0,
+        "refreshDenominator": 0,
+        "qualityLevel": 2,
+        "vsyncEnabled": true,
+        "textureQuality": 0,
+        "shadowQuality": 2,
+        "antiAliasing": 2,
+        "mouseSensitivity": 300.0,
+        "invertMouseY": false,
+        "autoSaveInterval": 300.0,
+        "enableScreenshots": true,
+        "screenshotQuality": 75,
+        "enableChecksum": true,
+        "backupSaves": true
+    },
+    "checksum": "fNdEzfLxklrB+2dYe3X5rmw55Y/ealh1Y+Ol5JDzJyE=",
+    "isValid": true
+}

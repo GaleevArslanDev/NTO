@@ -68,8 +68,74 @@ class Checks
         finally { if (System.IO.File.Exists(path)) System.IO.File.Delete(path); }
     }
 
+    static void StormChecks()
+    {
+        float previous=2;
+        foreach(var type in new[]{ItemType.Wood,ItemType.Stone,ItemType.Metal,ItemType.CrystalBlue,ItemType.CrystalRed})
+        {
+            int[] bins=new int[4];
+            for(int i=0;i<1000;i++) bins[Expedition.Yield(type,(i+.5f)/1000f)]++;
+            Check(bins[0]==0 && bins[1]>0 && bins[2]>0 && bins[3]>0 && bins[3]<previous*1000,"weighted yield "+type);
+            previous=bins[3]/1000f;
+        }
+        var sim=new Expedition();
+        var zero=Vector3.zero;
+        var miner=sim.Create(Role.Miner,zero);
+        var courier=sim.Create(Role.Hauler,zero);
+        sim.sites.Add(new Site {id=sim.nextId++,remaining=3,initial=3,type=ItemType.Wood});
+        miner.grounded=courier.grounded=true;
+        int paid=0;
+        Action tick=()=>sim.TickFleet(.1f,zero,zero,60,null,0,t=>{if(paid>=2)return false; paid++;return true;});
+        for(int i=0;i<100;i++)tick();
+        Check(paid==0 && sim.sites[0].remaining==3,"grounded drones stop");
+        miner.grounded=false;
+        for(int i=0;i<150;i++)tick();
+        Check(paid==2 && miner.Load==3 && courier.Load==0 && sim.Valid(),"instant credit and overflow");
+        courier.grounded=false;
+        for(int i=0;i<150;i++)tick();
+        Check(sim.warehouse.Total==1 && miner.Load+courier.Load==0 && paid==2,"no duplicate drone payment");
+    }
+
+    static void RouteChecks()
+    {
+        var zero=Vector3.zero;
+        var sim=new Expedition();
+        var miner=sim.Create(Role.Miner,zero);
+        var courier=sim.Create(Role.Hauler,zero);
+        miner.radius=courier.radius=90;
+        sim.sites.Add(new Site {id=sim.nextId++,type=ItemType.Wood,initial=2,remaining=2,point=new Vector3(450,0,0)});
+        for(int i=0;i<3200;i++) sim.TickFleet(.1f,zero,zero,60,null);
+        Check(sim.warehouse.Total==2,"route beyond old radius and delivery");
+        sim.levels.range=3;
+        miner.position=new Vector3(120,0,0);
+        Check(Math.Abs(sim.TravelSpeed(miner,zero)-9.6f)<.001f,"long flight upgrade");
+        var types=new[]{ItemType.Wood,ItemType.Stone,ItemType.Metal,ItemType.CrystalBlue,ItemType.CrystalRed};
+        var expected=new[]{40,30,15,10,5};
+        foreach(var type in types)
+            sim.sites.Add(new Site {id=sim.nextId++,type=type,initial=1,remaining=1,point=new Vector3(230,0,0)});
+        for(int i=0;i<20;i++) sim.sites.Add(new Site {id=sim.nextId++,type=ItemType.CrystalRed,initial=1,remaining=1,point=new Vector3(2,0,0)});
+        var counts=new int[5];
+        for(int i=0;i<50000;i++)
+        {
+            miner.target=0;
+            miner.position=zero;
+            sim.TickFleet(.1f,zero,zero,60,null);
+            int chosen=miner.target;
+            counts[Array.IndexOf(types,sim.Find(chosen).type)]++;
+            sim.TickFleet(.1f,zero,zero,60,null);
+            if(miner.target!=chosen) throw new Exception("changed route mid-flight");
+        }
+        Console.WriteLine("Route results "+string.Join(",",counts));
+        for(int i=0;i<5;i++) Check(Math.Abs(counts[i]/500f-expected[i])<1.5f,"route weight "+types[i]);
+        foreach(var site in sim.sites) site.hidden=site.type!=ItemType.Stone;
+        sim.TickFleet(.1f,zero,zero,60,null);
+        Check(sim.Find(miner.target).type==ItemType.Stone,"route fallback");
+    }
+
     static void Main()
     {
+        RouteChecks();
+        StormChecks();
         SaveFileChecks();
         VillageChecks();
         foreach (int fps in new[]{30,60,144})
