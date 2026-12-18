@@ -106,6 +106,7 @@ namespace UI
         private Vector2 _movementDirection;
         private float _currentBounceOffset;
         private bool _isSpeaking;
+        public bool SpeechActive => _isSpeaking;
         private bool _shouldMove = true;
 
         // Speech
@@ -785,7 +786,7 @@ namespace UI
             SetMood(priority == CommentPriority.Critical ? AssistantMood.Worried : mood);
             bool critical = priority == CommentPriority.Critical;
             _currentSpeechCoroutine = StartCoroutine(SpeechRoutine(text,
-                critical ? 5f : showDuration, critical ? 0.02f : typeSpeed));
+                critical ? 5f : story ? 1.8f : showDuration, critical ? 0.02f : story ? 0.025f : typeSpeed));
         }
 
         private IEnumerator SpeechRoutine(string text, float duration, float speed)

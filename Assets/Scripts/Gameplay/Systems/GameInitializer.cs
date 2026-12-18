@@ -78,7 +78,11 @@ namespace Gameplay.Systems
                 LocalizationManager.LocalizationManager.Instance.ReloadCurrentLanguage();
             }
 
-            if (!loading) FindObjectOfType<StartTutorialMenu>()?.ShowForNewGame();
+            if (!loading)
+            {
+                if (StoryManager.Instance) StoryManager.Instance.BeginNewGame();
+                else FindObjectOfType<StartTutorialMenu>()?.ShowForNewGame();
+            }
             Debug.Log("GameInitializer: Initialization complete");
         }
     }
